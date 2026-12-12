@@ -288,100 +288,10 @@ body.dropping iframe{pointer-events:none}   /* ドラッグ中だけ、コンソ
 .mmbar select{flex:1 1 180px;min-width:0}
 #mmTitle{width:100%;box-sizing:border-box;font-size:calc(16px*var(--fs,1));padding:calc(var(--sp,1)*7px) calc(var(--sp,1)*9px)}
 #mmTa{flex:1;min-height:220px;width:100%;box-sizing:border-box;resize:none;font:16px/1.6 var(--font);padding:calc(var(--sp,1)*10px);border:var(--bw,1px) solid var(--line);border-radius:calc(var(--rk,1)*8px);background:var(--pane);color:var(--ink)}
-/* ===== ビジュアルプログラミングの試作（コンソールの中。台帳Z-231・Z-232） ===== */
-.csbody>div[data-lab="vp"]{flex:0 0 auto}
-.vpgrid{display:flex;flex-direction:column;gap:calc(var(--sp,1)*14px)}
-.vpcol{display:flex;flex-direction:column;gap:calc(var(--sp,1)*8px);min-width:0}
-.vpbar{display:flex;gap:calc(var(--sp,1)*6px);flex-wrap:wrap;align-items:center}
-.vpgrab{position:relative;flex:0 0 10px;height:10px;margin:-2px 0;border-radius:5px;background:color-mix(in srgb,var(--line) 55%,transparent);cursor:ns-resize;touch-action:none}   /* 上下の高さを変える持ち手（台帳Z-262） */
-.vpgrab::before{content:"";position:absolute;left:0;right:0;top:-9px;bottom:-9px}
-.vpgrab:hover,.vpgrab:focus-visible,.vpgrab.drag{background:var(--acc)}
-@media (pointer:coarse){.vpgrab{flex-basis:16px;height:16px}}
-.vpbar b{margin-right:calc(var(--sp,1)*2px)}
-.vpbar :is(button,.file,select),.vpseg button{min-height:30px}   /* スマホの自動（余白約70%）でも、押す所は30px以上（台帳Z-300。check_vp・check_densityが見る） */
-.vpseg{display:inline-flex;gap:calc(var(--sp,1)*4px)}
-.vpseg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-.vpview{background:#fff;border:var(--bw,1px) solid var(--line);border-radius:calc(var(--rk,1)*10px);overflow:hidden}
-.vpview.insp{outline:2px dashed color-mix(in srgb,var(--acc) 55%,transparent);outline-offset:2px}
-.vpframe{display:block;width:100%;height:var(--vpfh,340px);border:0;background:#fff}
-.vpinfo{white-space:pre-wrap;margin:0;line-height:1.6}
-.vpscript{overflow:auto;min-height:160px;max-height:var(--vpsh,52vh);height:var(--vpsh,auto);background:var(--pane);color:var(--ink);border:var(--bw,1px) solid var(--line);border-radius:calc(var(--rk,1)*10px);padding:calc(var(--sp,1)*4px) 0}
-.vpscript>.vpl{display:flex;gap:calc(var(--sp,1)*8px);width:max-content;min-width:100%;box-sizing:border-box;padding:0 calc(var(--sp,1)*10px) 0 0;border-left:3px solid transparent;font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
-.vpn{flex:0 0 3.4em;text-align:right;opacity:.55;user-select:none;padding-left:calc(var(--sp,1)*4px)}
-.vpt{white-space:pre}
-.vpt:empty::after{content:"\200b"}
-.vpl.hl{background:color-mix(in srgb,var(--acc) 18%,transparent)}
-.vpl.sel{border-left-color:var(--acc);background:color-mix(in srgb,var(--acc) 30%,transparent)}
-.vpedit{display:block;width:100%;min-height:300px;box-sizing:border-box;resize:vertical;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:calc(var(--sp,1)*8px);border:0;background:var(--bg);color:var(--ink);white-space:pre}
-/* 編集に入っても、読む表示（.vpl）と同じ見た目：行番号の列・字・行の高さ・欄の高さ・スクロール位置を変えない（台帳Z-294）。欄の枠の色だけ強調色にして、編集中だと分かるようにする */
-.vpscript>.vped{display:flex;gap:calc(var(--sp,1)*8px);width:max-content;min-width:100%;box-sizing:border-box;padding:0;border-left:3px solid transparent;font:12.5px/1.6 ui-monospace,Menlo,Consolas,monospace}
-.vped>.vpgut{flex:0 0 3.4em;text-align:right;color:color-mix(in srgb,var(--ink) 55%,transparent);-webkit-user-select:none;user-select:none;padding-left:calc(var(--sp,1)*4px);white-space:pre}
-.vped>.vpedit{display:block;flex:1 0 auto;min-width:0;min-height:0;box-sizing:border-box;margin:0;padding:0 calc(var(--sp,1)*10px) 0 0;border:0;border-radius:0;outline:0;resize:none;overflow:hidden;background:transparent;color:var(--ink);font:inherit;white-space:pre;tab-size:8}
-.vpscript.ved{border-color:var(--acc)}
-.vplog{flex:0 0 auto;max-height:150px;overflow:auto;margin:0;font-size:calc(12.5px*var(--fs,1));line-height:1.5}
-.vplog div{padding:1px 0;border-top:1px solid color-mix(in srgb,var(--line) 40%,transparent)}
-@keyframes vpfl{from{background:color-mix(in srgb,var(--acc) 45%,transparent)}to{background:transparent}}
-@keyframes vpng{from{background:rgba(192,57,43,.4)}to{background:transparent}}
-.vpl.vpfl{animation:vpfl .9s ease-out}
-.vpl.vpng{animation:vpng .9s ease-out}
-@media (prefers-reduced-motion:reduce){.vpl.vpfl{animation:none;background:color-mix(in srgb,var(--acc) 22%,transparent)}.vpl.vpng{animation:none;background:rgba(192,57,43,.22)}}
-@media (min-width:860px){
-  .csbody>div[data-lab="vp"]{flex:1;min-height:0}
-  .vpgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
-  .vpcol{min-height:0;overflow:auto}
-  .vpframe{height:var(--vpfh,420px)}
-  .vpscript{max-height:none;height:auto;flex:1 1 0}
-  #vpGrabS{display:none}   /* 横2列では、ソースの欄が列いっぱいに広がるので、高さの持ち手は要らない */
-}
-/* ===== 機能コレクション（ビジュアルプログラミングの中の畳んだ枠。台帳Z-288）。色・角・枠は変数だけ使う ===== */
-.ftbox{margin:calc(var(--sp,1)*6px) 0;border:var(--bw,1px) solid var(--line);border-radius:calc(var(--rk,1)*10px);background:var(--pane);color:var(--ink)}
-.ftbox>summary{cursor:pointer;padding:calc(var(--sp,1)*6px) calc(var(--sp,1)*10px);font-weight:var(--fw,700);list-style-position:inside}
-.ftbody{max-height:var(--ftbh,340px);overflow:auto;padding:calc(var(--sp,1)*6px) calc(var(--sp,1)*10px) calc(var(--sp,1)*10px)}
-#vpCfgList{max-height:var(--cfgh,300px);overflow:auto;padding:0 calc(var(--sp,1)*2px)}
-.ftcols{display:grid;grid-template-columns:minmax(0,1fr);gap:calc(var(--sp,1)*12px)}
-@media (min-width:860px){.ftcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.ftcol{min-width:0;border:var(--bw,1px) dashed var(--line);border-radius:calc(var(--rk,1)*8px);padding:calc(var(--sp,1)*6px) calc(var(--sp,1)*8px)}
-.ftcur{border-style:solid}
-.ftcoll{border-style:solid;border-color:var(--acc)}
-.fth{margin:0 0 calc(var(--sp,1)*4px);font-size:calc(14px*var(--fs,1))}
-.ftmsg{margin:0 0 calc(var(--sp,1)*6px)}
-.ftrow{display:flex;flex-wrap:wrap;gap:calc(var(--sp,1)*6px);align-items:center;margin:calc(var(--sp,1)*4px) 0}
-.ftrow input[type=text]{flex:1 1 140px;min-width:0;box-sizing:border-box;font-size:calc(14px*var(--fs,1));padding:calc(var(--sp,1)*4px) calc(var(--sp,1)*6px)}
-.ftb{font-size:calc(13px*var(--fs,1));padding:calc(var(--sp,1)*3px) calc(var(--sp,1)*8px);min-height:28px;cursor:pointer}
-.ftb[disabled]{opacity:.5;cursor:not-allowed}
-.ftb.on{background:var(--acc);color:#fff}
-.ftmain{font-weight:var(--fw,700)}
-.ftdanger{border-color:#c0392b;color:#c0392b}
-@media (pointer:coarse){.ftb{min-height:34px}}
-.ftgroup{margin:calc(var(--sp,1)*6px) 0;max-height:220px;overflow:auto;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
-.ftgh{font-size:calc(12.5px*var(--fs,1));font-weight:var(--fw,700);margin:calc(var(--sp,1)*6px) 0 calc(var(--sp,1)*2px)}
-.ftblock{margin:calc(var(--sp,1)*2px) 0;padding-left:calc(var(--d,0)*14px)}
-.ftblock>summary{cursor:pointer}
-.ftsub{padding-left:calc(var(--sp,1)*10px)}
-.ftinner{padding:calc(var(--sp,1)*2px) 0 calc(var(--sp,1)*4px) calc(var(--sp,1)*22px);font-size:calc(12px*var(--fs,1))}
-.ftunit{font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;opacity:.85}
-.ftfn{display:block;margin:calc(var(--sp,1)*2px) 0;font-size:calc(13.5px*var(--fs,1))}
-.ftbadge{display:inline-block;padding:1px calc(var(--sp,1)*8px);border-radius:calc(var(--rk,1)*10px);font-size:calc(12px*var(--fs,1));font-weight:var(--fw,700);border:var(--bw,1px) solid var(--line)}
-.ftbadge.ftok{border-color:#1e8449;color:#1e8449}
-.ftbadge.ftwarn{border-color:#b9770e;color:#b9770e}
-.ftbadge.ftng{border-color:#c0392b;color:#c0392b}
-.ftitems{margin:calc(var(--sp,1)*4px) 0;padding:0;list-style:none}
-.ftit{font-size:calc(12.5px*var(--fs,1));line-height:1.5;padding:1px 0;overflow-wrap:anywhere}
-.ftit.ftng{color:#c0392b}.ftit.ftwarn{color:#b9770e}.ftit.ftok{color:#1e8449}
-.ftres{margin:calc(var(--sp,1)*6px) 0;padding:calc(var(--sp,1)*6px) calc(var(--sp,1)*8px);border:var(--bw,1px) solid var(--line);border-radius:calc(var(--rk,1)*8px)}
-.ftlist{list-style:none;margin:calc(var(--sp,1)*6px) 0;padding:0}
-.ftlist>li.on>.ftname{outline:2px solid var(--acc)}
-.ftname{flex:1 1 140px;text-align:left;min-width:0;cursor:pointer;font-weight:var(--fw,700);padding:calc(var(--sp,1)*4px) calc(var(--sp,1)*8px);background:transparent;color:inherit;border:var(--bw,1px) solid var(--line);border-radius:calc(var(--rk,1)*8px)}
-.ftdetail{padding:calc(var(--sp,1)*4px) 0 calc(var(--sp,1)*8px) calc(var(--sp,1)*8px);border-left:3px solid var(--acc);margin:0 0 calc(var(--sp,1)*6px) calc(var(--sp,1)*4px)}
-.fted{display:block;width:100%;box-sizing:border-box;font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;padding:calc(var(--sp,1)*6px);background:var(--bg);color:var(--ink);border:var(--bw,1px) solid var(--line);border-radius:calc(var(--rk,1)*6px);resize:vertical}
-.ftcode{margin:calc(var(--sp,1)*4px) 0;max-height:240px;overflow:auto;padding:calc(var(--sp,1)*6px) calc(var(--sp,1)*8px);background:var(--bg);color:var(--ink);border:var(--bw,1px) solid var(--line);border-radius:calc(var(--rk,1)*6px);font:12.5px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.ftpv{display:block;width:100%;height:200px;min-height:80px;resize:vertical;overflow:auto;border:var(--bw,1px) solid var(--line);background:#fff;margin-top:calc(var(--sp,1)*6px)}
-.ftparent{margin:0}
 .startcard{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;background:var(--pane);color:var(--ink);border:var(--bw,1px) solid var(--line);border-radius:calc(var(--rk,1)*12px);padding:calc(var(--sp,1)*8px) calc(var(--sp,1)*10px);box-shadow:0 4px 16px rgba(0,0,0,.2)}
 .startcard .row{justify-content:center;gap:calc(var(--sp,1)*5px)}.startcard .row button{padding:calc(var(--sp,1)*6px) calc(var(--sp,1)*8px);font-size:calc(13px*var(--fs,1))}#stX{min-width:30px}
 .startcard .stfoot{justify-content:space-between;margin-top:calc(var(--sp,1)*6px)}   /* 「次回から…」と✕を同じ段に（✕だけが下の段に取り残されない。台帳Z-234） */
 @media (max-width:400px){.startcard .row button{padding:calc(var(--sp,1)*6px) calc(var(--sp,1)*6px);font-size:calc(12.5px*var(--fs,1))}}
-
 /* ===== 使いやすさの整備（台帳Z-233。2026-10-31）=====
    ①選択欄が、いちばん長い選択肢の幅まで広がって窓の外へ出て、▾が見えない（物理タブの「サンプルを選ぶ」が371px）
    ②日本語のボタン名が、語の途中（「だ／け」）で折り返される
@@ -697,9 +607,3 @@ body.ubox #tbxD:not([hidden]){position:sticky;top:0;z-index:2;cursor:move;backgr
 /* 液体タブ（台帳Z-272） */
 #lqCol{width:48px;height:32px;padding:0;border:var(--bw,2px) solid var(--line);border-radius:calc(var(--rk,1)*8px);background:var(--bg)}
 #lqCtl[hidden],#lqNone[hidden]{display:none}
-/* 使い方の案内（ビジュアルプログラミング・機能コレクション。台帳Z-295）：小さく、畳める */
-.vphelp,.ftguide{margin:calc(var(--sp,1)*4px) 0;border:var(--bw,2px) solid var(--line);border-radius:calc(var(--rk,1)*8px);padding:0 calc(var(--sp,1)*8px);background:color-mix(in srgb,var(--acc) 6%,transparent)}
-.vphelp>summary,.ftguide>summary{cursor:pointer;font-weight:var(--fw,900);min-height:30px;display:flex;align-items:center}
-.vphelp ol,.ftguide ol{margin:calc(var(--sp,1)*2px) 0 calc(var(--sp,1)*6px) calc(var(--sp,1)*18px);padding:0;font-size:calc(12.5px*var(--fs,1));line-height:1.5}
-.vphelp li,.ftguide li{margin:calc(var(--sp,1)*2px) 0}
-.vphelp button,.ftguide button{margin:0 0 calc(var(--sp,1)*6px)}
