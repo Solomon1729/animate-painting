@@ -28,22 +28,38 @@ const samplesPath = path.join(root, 'src', 'js', '55-phys-samples.js');
 const samplesText = genSamples();
 const samplesStale = !fs.existsSync(samplesPath) || fs.readFileSync(samplesPath, 'utf8') !== samplesText;
 if (samplesStale && !process.argv.includes('--check')) fs.writeFileSync(samplesPath, samplesText);
-const content = manifest.fragments
-  .map(fragment => fs.readFileSync(path.join(root, 'src', fragment), 'utf8'))
+/* 別リポジトリの部品（ビジュアルプログラミングなど）の差し込み口：マニフェストの「?」つきの断片は、ファイルがあれば入れ、無ければ飛ばす
+   （例：`?ext/vp.js`。別リポジトリが作った `dist/vp.js` を `src/ext/vp.js` に置くと、次のビルドから入る。無ければ本体だけのHTMLになる）。
+   `--base` は、「?」つきの断片を中身の代わりに印（行頭の `/*@EXT ファイル名` と閉じ記号）にした本体だけのHTMLを `dist/index.base.html` に出す（別リポジトリが、この印へ自分の断片を差し込んで試す土台）。 */
+const baseMode = process.argv.includes('--base');
+const assemble = base => manifest.fragments
+  .map(fragment => {
+    if (!fragment.startsWith('?')) return fs.readFileSync(path.join(root, 'src', fragment), 'utf8');
+    const rel = fragment.slice(1), p = path.join(root, 'src', rel);
+    if (base) return `/*@EXT ${rel}*/\n`;
+    return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
+  })
   .join('');
-const outputPath = path.join(root, manifest.output);
+const content = assemble(baseMode);
+const basePath = path.join(root, 'dist', 'index.base.html');
+const outputPath = baseMode ? basePath : path.join(root, manifest.output);
+if (baseMode) fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 
-if (process.argv.includes('--check')) {
+if (process.argv.includes('--check') && baseMode) { console.error('--check と --base は一緒に使えません'); process.exitCode = 1; }
+else if (process.argv.includes('--check')) {
   if (samplesStale) {
     console.error('OUT_OF_DATE: src/js/55-phys-samples.js does not match src/phys/samples/*.json (run node tools/build.js)');
     process.exitCode = 1;
   } else if (!fs.existsSync(outputPath) || !Buffer.from(content).equals(fs.readFileSync(outputPath))) {
     console.error(`OUT_OF_DATE: ${manifest.output} does not match src fragments`);
     process.exitCode = 1;
+  } else if (!fs.existsSync(basePath) || !Buffer.from(assemble(true)).equals(fs.readFileSync(basePath))) {
+    console.error('OUT_OF_DATE: dist/index.base.html（VPへ渡す土台）が src の断片と一致しません（node tools/build.js --base）');
+    process.exitCode = 1;
   } else {
-    console.log(`BUILD_MATCH: ${manifest.output}`);
+    console.log(`BUILD_MATCH: ${manifest.output}, dist/index.base.html`);
   }
 } else {
   fs.writeFileSync(outputPath, content);
-  console.log(`BUILT: ${manifest.output}`);
+  console.log(`BUILT: ${baseMode ? 'dist/index.base.html' : manifest.output}`);
 }

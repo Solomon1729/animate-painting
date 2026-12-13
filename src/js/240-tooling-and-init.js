@@ -95,7 +95,7 @@ function dropHint(on){
   clearTimeout(DROP.tm);
   if(!on){if(DROP.el)DROP.el.hidden=true;document.body.classList.remove('dropping');return}
   if(!DROP.el){const d=document.createElement('div');d.id='drophint';d.className='drophint';d.setAttribute('aria-hidden','true');document.body.appendChild(d);DROP.el=d}
-  DROP.el.textContent=(typeof CONSOLE!=='undefined'&&CONSOLE.isOpen())?'HTMLファイルをここへ落とすと、ビジュアルプログラミングに読み込みます':'画像をここへ落とすと追加します（HTMLファイルは、ビジュアルプログラミングに読み込みます）';
+  DROP.el.textContent=(typeof vplImportFile!=='function')?'画像をここへ落とすと追加します':((typeof CONSOLE!=='undefined'&&CONSOLE.isOpen())?'HTMLファイルをここへ落とすと、ビジュアルプログラミングに読み込みます':'画像をここへ落とすと追加します（HTMLファイルは、ビジュアルプログラミングに読み込みます）');
   DROP.el.hidden=false;document.body.classList.add('dropping');
   DROP.tm=setTimeout(()=>dropHint(false),1500);   /* ドラッグが途中で消えた時の保険（dragoverが続く間は延ばされる） */
 }
@@ -106,6 +106,7 @@ function dropRoute(fs){
   const js=fs.filter(f=>/\.json$/i.test(f.name||'')||f.type==='application/json');   /* 機能コレクションのJSON（台帳Z-288） */
   if(js.length&&typeof ftImportFile==='function'){if(typeof ftLoad==='function')ftLoad();for(const f of js)ftImportFile(f);if(typeof FTC!=='undefined'&&FTC.root)FTC.root.open=true}
   if(hs.length&&typeof vplImportFile==='function'){vplImportFile(hs[0],hs.length>1?hs.length-1:0)}
+  if((hs.length&&typeof vplImportFile!=='function')||(js.length&&typeof ftImportFile!=='function'))note('HTML・JSONの読み込みは、ビジュアルプログラミングを足した時だけ使えます（いまは本体だけです）');   /* VPは別リポジトリ。無い時は黙って無視せず知らせる */
   if(im.length){
     if((typeof CONSOLE!=='undefined'&&CONSOLE.isOpen())||(typeof modeIsOpen==='function'&&modeIsOpen())){if(!hs.length)note('画像は、本体の画面に落とすと作品へ追加されます（いまはコンソール／モード選択が開いています）')}
     else addImages(im);

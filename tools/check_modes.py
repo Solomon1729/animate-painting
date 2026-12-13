@@ -225,10 +225,12 @@ with sync_playwright() as p:
     pg.wait_for_timeout(250)
     chk('右の縁から中央へ十分に横引きすると出る', pg.evaluate(OPEN) is True)
     li = pg.evaluate("()=>[...document.querySelectorAll('#mdl .mdi')].map(b=>[b.dataset.mode,b.disabled,b.getAttribute('aria-current')])")
-    chk('4つ：編集（いま）・コンソール1（メモ帳）・コンソール2（ビジュアルプログラミング）・コンソール3（画像の見比べ）。全部押せる',
-        [x[0] for x in li] == ['edit', 'cons1', 'cons2', 'cons3'] and li[0][2] == 'true' and all(x[1] is False for x in li), li)
+    # 別リポジトリのビジュアルプログラミング（VP）を足した時だけ、コンソール2が出る。本体だけなら3つ。VPがある時の確認は、VP側の検査（check_vp_modes.py）が持つ
+    HASVP = pg.evaluate("()=>MODES.some(m=>m.id==='cons2')")
+    chk('本体のモード：編集（いま）・コンソール1（メモ帳）・コンソール3（画像の見比べ）。全部押せる（VPを足すとコンソール2が加わる）',
+        [x[0] for x in li if x[0] != 'cons2'] == ['edit', 'cons1', 'cons3'] and li[0][2] == 'true' and all(x[1] is False for x in li), li)
     nm = pg.evaluate("()=>[...document.querySelectorAll('#mdl .mdi b')].map(b=>b.textContent)")
-    chk('名前は「コンソール1（メモ帳）」「コンソール2（ビジュアルプログラミング）」', 'コンソール1（メモ帳）' in nm[1] and 'コンソール2（ビジュアルプログラミング）' in nm[2], nm)
+    chk('名前は「コンソール1（メモ帳）」', 'コンソール1（メモ帳）' in nm[1], nm)
     pg.keyboard.press('Escape')
     chk('Escapeで閉じる', pg.evaluate(OPEN) is False)
     touch_seq(cdp, [('touchStart', [P(406, 500)]), ('touchMove', [P(350, 500)]), ('touchMove', [P(250, 500)]), ('touchEnd', [])])
@@ -297,13 +299,14 @@ with sync_playwright() as p:
     pg.click('#mmNew')
     pg.fill('#mmTa', '2つ目')
     pg.wait_for_timeout(600)
-    pg.evaluate("()=>modeSet('cons2')")
+    OTHER = ('cons2', 'vp') if HASVP else ('cons3', 'cmp')   # 入れ替え先（VPがあればコンソール2。無ければコンソール3＝見比べ）
+    pg.evaluate("(m)=>modeSet(m)", OTHER[0])
     sw = pg.evaluate("()=>({open:CONSOLE.isOpen(),paused,cur:CONSOLE.cur,mode:MODE.cur,t:$('cstl').textContent,vis:[...document.querySelectorAll('#csbody>div')].filter(e=>!e.hidden).map(e=>e.dataset.lab),memoHidden:CONSOLE.els.memo.hidden})")
-    chk('コンソール1→2：閉じずに入れ替わり、見えるのはコンソール2（ビジュアルプログラミング）だけ。メモ帳は隠れる・再生は止めたまま',
-        sw['open'] and sw['paused'] and sw['cur'] == 'vp' and sw['mode'] == 'cons2' and 'コンソール2（ビジュアルプログラミング）' in sw['t'] and sw['vis'] == ['vp'] and sw['memoHidden'], sw)
+    chk('コンソール1→別のコンソール：閉じずに入れ替わり、見えるのはそのコンソールだけ。メモ帳は隠れる・再生は止めたまま',
+        sw['open'] and sw['paused'] and sw['cur'] == OTHER[1] and sw['mode'] == OTHER[0] and sw['vis'] == [OTHER[1]] and sw['memoHidden'], sw)
     pg.evaluate("()=>modeSet('cons1')")
     sw = pg.evaluate("()=>({cur:CONSOLE.cur,mode:MODE.cur,vis:[...document.querySelectorAll('#csbody>div')].filter(e=>!e.hidden).map(e=>e.dataset.lab),txt:$('mmTa').value})")
-    chk('コンソール2→1：メモ帳に戻り、書いた文字が残っている', sw['cur'] == 'memo' and sw['mode'] == 'cons1' and sw['vis'] == ['memo'] and sw['txt'] == '2つ目', sw)
+    chk('別のコンソール→1：メモ帳に戻り、書いた文字が残っている', sw['cur'] == 'memo' and sw['mode'] == 'cons1' and sw['vis'] == ['memo'] and sw['txt'] == '2つ目', sw)
     pg.click('#csx')
     st = pg.evaluate("()=>({open:CONSOLE.isOpen(),paused,body:document.body.classList.contains('consOpen'),edge:getComputedStyle($('modeEdge')).display,mode:MODE.cur})")
     chk('閉じる：本体の再生が元に戻る（ここで止めたものだけ）。縁の帯はそのまま', st['open'] is False and st['paused'] is False and st['body'] is False and st['edge'] == 'block' and st['mode'] == 'edit', st)
@@ -325,8 +328,8 @@ with sync_playwright() as p:
     touch_seq(cdp, [('touchStart', [P(406, 400)]), ('touchMove', [P(370, 403)]), ('touchMove', [P(300, 406)]), ('touchMove', [P(220, 406)]), ('touchEnd', [])])
     pg.wait_for_timeout(250)
     chk('コンソールの中からも、右の縁からなぞるとモード選択が出る（コンソールの上に重なる）', pg.evaluate("()=>modeIsOpen()&&CONSOLE.isOpen()&&parseInt(getComputedStyle($('modes')).zIndex)>parseInt(getComputedStyle($('cons')).zIndex)"))
-    pg.click('.mdi[data-mode=cons2]')
-    chk('そこから「コンソール2」へ移れる（閉じずに入れ替わる）', pg.evaluate("()=>CONSOLE.isOpen()&&CONSOLE.cur==='vp'&&!modeIsOpen()"))
+    pg.click('.mdi[data-mode=%s]' % OTHER[0])
+    chk('そこから別のコンソールへ移れる（閉じずに入れ替わる）', pg.evaluate("(c)=>CONSOLE.isOpen()&&CONSOLE.cur===c&&!modeIsOpen()", OTHER[1]))
     chk('エラーなし', errs == [], errs)
     ctx.close()
 

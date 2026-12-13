@@ -19,12 +19,12 @@ def opt(n, d=None):
 HTML = os.path.abspath(opt('--html', 'index.html')); JOBS = int(opt('--jobs', 3)); ONLY = [s for s in (opt('--only', '') or '').split(',') if s]
 VERBOSE = '--verbose' in argv
 # ブラウザの検査（python。引数＝結合HTML）。新しい検査は、ここに名前を1つ足す
-PY = ['adj_same*', 'assist', 'clone', 'commit', 'compare', 'eraser_tabs', 'export_view', 'features', 'fixes', 'foundation', 'frontend', 'hidden_limits',
-      'density', 'brush_scale', 'import_limits', 'jaggy', 'liquid', 'merge', 'mode_parts', 'modes', 'phys_contactpt', 'phys_link', 'phys_pick', 'phys_std', 'phys_tray', 'phys_view', 'physics', 'output_size',
+PY = ['adj_same*', 'assist', 'clone', 'commit', 'compare', 'eraser_tabs', 'export_view', 'fixes', 'foundation', 'frontend', 'hidden_limits',
+      'density', 'brush_scale', 'import_limits', 'jaggy', 'liquid', 'merge', 'modes', 'phys_contactpt', 'phys_link', 'phys_pick', 'phys_std', 'phys_tray', 'phys_view', 'physics', 'output_size',
       'pinadd*', 'pixel_view', 'rot90', 'rotate', 'select', 'setapi', 'size_manual', 'skin', 'timelapse', 'toolbox', 'ui', 'undo_bite', 'vdmax', 'vdseq', 'vdswap',
-      'viewer_quality', 'vp', 'warppen', 'winx']
+      'viewer_quality', 'warppen', 'winx']   # VP（ビジュアルプログラミング）・機能コレクション・取り込みHTMLの検査は、別リポジトリのVP側（tools/check_all.py）
 # node の検査（エンジン・核。ブラウザ不要）：(名前, 引数)
-NODE = [('feature_core_test.js', []), ('feature_scope_check.js', ['{html}']), ('phys_engine_test.js', []), ('phys_check.js', ['--all']), ('phys_input_test.js', []),
+NODE = [('phys_engine_test.js', []), ('phys_check.js', ['--all']), ('phys_input_test.js', []),
         ('phys_dev_test.js', []), ('phys_api_test.js', []), ('phys_time_test.js', []), ('tl_test.js', []), ('jaggy_test.js', []), ('liquid_test.js', []), ('check_video.js', ['{html}'])]
 tmp = tempfile.mkdtemp(prefix='checkall_')
 frozen = os.path.join(tmp, 'index.html'); shutil.copy(HTML, frozen)   # 検査の途中でビルドし直しても、検査は同じ版を見る
