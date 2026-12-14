@@ -50,7 +50,7 @@ function scnBuild(keepInp){   /* keepInp＝入力の記録を残す（巻き戻�
   RUN.sess=null;RUN.R=null;RUN.res=null;RUN.err='';RUN.warns=[];RUN.al=new Map();RUN.acc=0;RUN.logI=0;RUN.quiet=false;
   if(!keepInp){RUN.inp=new Map();RUN.inpMax=-1;RUN.lch=new Map();RUN.l0=null;RUN.tmax=0}RUN.grab=null;RUN.mv=null;RUN.fmv=null;RUN.pq=[];RUN.pulled=new Set();RUN.pend=new Map();
   RUN.key=scnKey();RUN.sk='';
-  if(!SCN.src)return;
+  if(!SCN.src){RUN.liftId=null;return}
   try{
     const V=PHS.validate(SCN.src);RUN.warns=V.warns.slice();
     if(V.errors.length)throw new Error(V.errors.join('\n'));
@@ -62,7 +62,11 @@ function scnBuild(keepInp){   /* keepInp＝入力の記録を残す（巻き戻�
     if(keepInp&&RUN.l0)PHE.setLive(sess.W,RUN.l0);else RUN.l0=PHE.liveState(sess.W);   /* 巻き戻して進め直す時は、はじめの値から始め、記録した変更を各刻みの直前に入れる */
     RUN.sk=scnSk(eff);
     RUN.sess=sess;sess.setHook(scnHook);RUN.a0=sess.W.bodies.map(b=>b.a);RUN.p0=sess.W.bodies.map(b=>[b.px,b.py]);
-    const view=Object.assign({x0:0,y0:0,w:6},SCN.src.view||{});RUN.view=view;RUN.v0=Object.assign({},view);   /* v0＝作者の決めた基準の視点（追従カメラで view が動いても変わらない。絵の配置↔世界の換算に使う） */
+    const view=Object.assign({x0:0,y0:0,w:6},SCN.src.view||{});
+    /* スマホで操作窓が重なっている時は、実験の下端を窓の上に置く（地面が窓の裏に隠れない。台帳Z-317）。実験ごとに1回だけ測る＝窓を動かしても舞台は動かない */
+    if(RUN.liftId!==SCN.src.id||RUN.liftW!==W){RUN.liftId=SCN.src.id;RUN.liftW=W;RUN.lift=paperHidden()}
+    if(RUN.lift&&W)view.y0-=RUN.lift*view.w/W;
+    RUN.view=view;RUN.v0=Object.assign({},view);   /* v0＝作者の決めた基準の視点（追従カメラで view が動いても変わらない。絵の配置↔世界の換算に使う） */
     const meta={};SCN.src.bodies.forEach((b,i)=>{meta[i]={color:b.color,label:b.label}});
     RUN.R=PHR.mkState({W:sess.W,view,cw:W||1,ch:H||1,px:1,meta,acc:sess.acc,opt:scnROpt()});
     scnAfter();

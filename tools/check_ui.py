@@ -484,7 +484,7 @@ def g_sizehint(p):
     pg.wait_for_timeout(900); chk('離してから1.2秒で消える', st() is None, st())
     # 描画：輪の縁の画素が変わる（出ている間と消えた後の差）
     fire('ps', 30); pg.wait_for_timeout(50)
-    dr = pg.evaluate("""(()=>{const r=szhState(performance.now()).d/2;paintFrame();const x=Math.round((W/2+r)*dpr),y=Math.round(H/2*dpr),g=cv.getContext('2d'),a=[...g.getImageData(x-2,y,5,1).data];
+    dr = pg.evaluate("""(()=>{const r=szhState(performance.now()).d/2;paintFrame();const q=vis(),x=Math.round((q.cx+r)*dpr),y=Math.round(q.cy*dpr),g=cv.getContext('2d'),a=[...g.getImageData(x-2,y,5,1).data];
       SZH.t=performance.now()-5000;SZH.down=false;paintFrame();const b=[...g.getImageData(x-2,y,5,1).data];let df=0;for(let i=0;i<a.length;i++)df=Math.max(df,Math.abs(a[i]-b[i]));return{df}})()""")
     chk('出ている間だけ、輪の縁の画素が変わる（暗い絵に白い輪）', dr['df'] > 60, dr)
     # 出さない場面
@@ -503,7 +503,7 @@ def g_sizehint(p):
 def g_paper(p):
     print('--- 10 枠「大」：窓を上下・分離・戻しても、紙も作品の位置も変わらない（Z-115）')
     s = Sess(p); pg = s.pg
-    ST = "(()=>{const l=sel,r=document.getElementById('wrap').getBoundingClientRect();return{W:+W.toFixed(2),H:+H.toFixed(2),S0:+S0.toFixed(2),wx:+(l.wx||0).toFixed(2),wy:+(l.wy||0).toFixed(2),wrap:+r.height.toFixed(1)}})()"
+    ST = "(()=>{const l=sel,r=document.getElementById('wrap').getBoundingClientRect();return{W:+W.toFixed(2),H:+H.toFixed(2),S0:+S0.toFixed(2),wx:+(l.wx||0).toFixed(2),wy:+(l.wy||0).toFixed(2),wrap:+r.height.toFixed(1),tp:+document.getElementById('tp').getBoundingClientRect().height.toFixed(1)}})()"
     same = lambda a, b: all(abs(a[k] - b[k]) < .02 for k in ('W', 'H', 'S0', 'wx', 'wy'))
 
     def drag(dy):
@@ -517,14 +517,14 @@ def g_paper(p):
         if doc:
             pg.evaluate("(d)=>setCanvasSize(d[0],d[1])", list(doc)); pg.wait_for_timeout(300)
         a0 = pg.evaluate(ST); drag(-170); a1 = pg.evaluate(ST); drag(+330); a2 = pg.evaluate(ST)
-        chk(label + '：持ち手を上げる・下げる（指）で、枠の高さは変わる', a1['wrap'] < a0['wrap'] - 50 and a2['wrap'] > a0['wrap'] + 50, (a0['wrap'], a1['wrap'], a2['wrap']))
+        chk(label + '：持ち手を上げる・下げる（指）で、窓の高さだけが変わる（作品の枠は画面いっぱいのまま）', a1['tp'] > a0['tp'] + 50 and a2['tp'] < a0['tp'] - 50 and abs(a1['wrap'] - a0['wrap']) < 1 and abs(a2['wrap'] - a0['wrap']) < 1 and abs(a0['wrap'] - 900) < 1, (a0, a1, a2))
         chk(label + '：そのあいだ、紙（W・H・S0）も作品の位置（wx・wy）も変わらない', same(a0, a1) and same(a0, a2), (a0, a1, a2))
         pg.evaluate("tpToggle()"); pg.wait_for_timeout(300); b1 = pg.evaluate(ST); pg.evaluate("tpToggle()"); pg.wait_for_timeout(300); b2 = pg.evaluate(ST)
         chk(label + '：操作窓を分離して戻しても、紙も作品の位置も変わらない', same(a0, b1) and same(a0, b2), (a0, b1, b2))
         chk(label + '：絵が消えない', pg.evaluate("(()=>{const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i])n++;return n})()") > 0)
         # 見えている範囲（vis）：枠が紙より十分低くなるまで窓を上げる
         drag(-330)
-        v = pg.evaluate("(()=>{const v=vis(),r=document.getElementById('wrap').getBoundingClientRect(),c=cv.getBoundingClientRect();return{y1:v.y1,H:H,bottom:r.bottom-c.top}})()")
+        v = pg.evaluate("(()=>{const v=vis(),r=document.getElementById('wrap').getBoundingClientRect(),c=cv.getBoundingClientRect();return{y1:v.y1,H:H,bottom:document.getElementById('tp').getBoundingClientRect().top-c.top}})()")
         chk(label + '：窓を上げると、見えている範囲が紙より低くなる（vis）', v['y1'] < v['H'] - 50 and abs(v['y1'] - v['bottom']) < 1.5, v)
         z = pg.evaluate("(()=>{const f=()=>{const v=vis();return{x:(v.cx-Z.x)/Z.s,y:(v.cy-Z.y)/Z.s}};const a=f();zoomBy(1.6);const b=f();Z.s=1;Z.x=0;Z.y=0;return{a,b}})()")
         chk(label + '：＋で、見えている中央の点が動かない', abs(z['a']['x'] - z['b']['x']) < .5 and abs(z['a']['y'] - z['b']['y']) < .5, z)

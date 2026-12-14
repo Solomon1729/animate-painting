@@ -164,7 +164,7 @@ function artFrameFlags(){
   return{floor:pl(0,1,0),wall:pl(1,0,0),top:pl(0,-1)}}
 function artFrameToggle(k){
   const fl=artFrameFlags();if(!fl)return;fl[k]=!fl[k];
-  scnEdit(sc=>{const f=sc.bodies.find(x=>x.id==='frame'),w=(sc.view&&sc.view.w)||ART.W,hm=w*H/W,sh=[];
+  scnEdit(sc=>{const f=sc.bodies.find(x=>x.id==='frame'),w=(sc.view&&sc.view.w)||ART.W,hm=w*(H-(RUN.lift||0))/W,sh=[];
     if(fl.floor)sh.push({t:'plane',normal:[0,1],d:0});
     if(fl.wall)sh.push({t:'plane',normal:[1,0],d:0},{t:'plane',normal:[-1,0],d:-w});
     if(fl.top)sh.push({t:'plane',normal:[0,-1],d:-artR(hm)});
