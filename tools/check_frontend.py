@@ -211,9 +211,9 @@ with sync_playwright() as p:
           const bs=[...c.querySelectorAll('button')].map(x=>{const r=x.getBoundingClientRect();const m=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
             return {t:x.textContent.trim(),w:Math.round(r.width),h:Math.round(r.height),inWrap:r.top>=wr.top&&r.bottom<=wr.bottom&&r.left>=wr.left-1&&r.right<=wr.right+1,onTop:!!m&&(m===x||x.contains(m))}});
           return {hidden:c.hidden,pos:cs.position,bg:cs.backgroundColor,cardInWrap:cr.top>=wr.top&&cr.bottom<=wr.bottom&&cr.left>=wr.left-1&&cr.right<=wr.right+1,bs}}""")
-        chk(f'F6 {nm}：起動直後に入口カードが出ていて、ボタンは「白紙に描く」「絵を読み込む」「サンプルの絵」「✕」の4つ', bool(r) and not r['hidden'] and [x['t'] for x in r['bs']] == ['✏️ 白紙に描く', '🖼 絵を読み込む', '🎬 サンプルの絵', '✕'], r and [x['t'] for x in r['bs']])
+        chk(f'F6 {nm}：起動直後に入口カードが出ていて、ボタンは「白紙に描く」「絵を読み込む」「サンプルの絵」「クマと魚」「✕」の5つ', bool(r) and not r['hidden'] and [x['t'] for x in r['bs']] == ['✏️ 白紙に描く', '🖼 絵を読み込む', '🎬 サンプルの絵', '🐻 クマと魚', '✕'], r and [x['t'] for x in r['bs']])
         chk(f'F6 {nm}：カードは位置が効いていて（absolute・背景あり）、キャンバスの枠の中に収まる', bool(r) and r['pos'] == 'absolute' and r['bg'] != 'rgba(0, 0, 0, 0)' and r['cardInWrap'], r and {k: r[k] for k in ('pos', 'bg', 'cardInWrap')})
-        chk(f'F6 {nm}：4つのボタンは枠の中で、他の部品に隠されず押せる', bool(r) and all(x['inWrap'] and x['onTop'] for x in r['bs']), r and [x for x in r['bs'] if not (x['inWrap'] and x['onTop'])])
+        chk(f'F6 {nm}：5つのボタンは枠の中で、他の部品に隠されず押せる', bool(r) and all(x['inWrap'] and x['onTop'] for x in r['bs']), r and [x for x in r['bs'] if not (x['inWrap'] and x['onTop'])])
         lay = pg.evaluate("""()=>{const t=id=>Math.round(document.getElementById(id).getBoundingClientRect().top);
           const c=document.getElementById('startcard').getBoundingClientRect(),x=document.getElementById('stX').getBoundingClientRect(),p=document.getElementById('stPref').getBoundingClientRect();
           return {top3:[t('stDraw'),t('stImg'),t('stSmp')],xTop:t('stX'),prefTop:Math.round(p.top),xRight:Math.round(c.right-x.right),cardH:Math.round(c.height)}}""")

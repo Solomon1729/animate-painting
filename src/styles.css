@@ -165,6 +165,18 @@ body.tpf.tpt #tp button.on,body.tpf.tpt #tp #tpd{background:color-mix(in srgb,va
 body.tpf.tpt #tp .grp.alt{background:transparent}
 body.tpf.tpt #grip,body.tpf.tpt #grip2{background:color-mix(in srgb,var(--pane) 55%,transparent)}
 body.big.tpf #wrap{height:calc(100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border-radius:0}
+/* スマホ（指で操作する端末）の枠「大」（台帳Z-317）：作品の枠（キャンバス）は常に画面いっぱい。操作窓は下から重ねるだけで、下げる・上げる・畳んでも枠と紙は変わらず、左右にも余白を作らない。PCは今までどおり */
+@media (pointer:coarse){
+  body.big #wrap,body.big.tpc:not(.tpf) #wrap{height:100vh;height:100dvh;border-radius:0}
+  body.big:not(.tpf):not(.ubox) #tp{position:fixed;left:0;right:0;bottom:0;z-index:60;margin:0;height:var(--tpdh,38vh);height:var(--tpdh,38dvh);max-height:92vh;max-height:92dvh;border-radius:calc(var(--rk,1)*16px) calc(var(--rk,1)*16px) 0 0;padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 18px rgba(0,0,0,.18)}
+  body.big.tpc:not(.tpf):not(.ubox) #tp{height:auto}
+  body.big.tpt:not(.tpf):not(.ubox) #tp{background:color-mix(in srgb,var(--pane) 78%,transparent)}
+  body.big:not(.tpf):not(.ubox) #tpa{display:inline-block}
+  body.big .cbar{top:calc(8px + env(safe-area-inset-top,0px))}
+  body.big:not(.tpf):not(.ubox) .cmenu{max-height:calc(100% - 64px - var(--tpcov,0px))}
+  body.big:not(.tpf):not(.ubox) .startcard{bottom:calc(10px + var(--tpcov,0px))}
+  body.big:not(.tpf):not(.ubox) #tray{bottom:calc(8px + var(--tpcov,0px))}
+}
 /* 「＋画像」の段のオプション（台帳Z-96）／オブジェクト0個の表示（Z-97）／座標のラベル（Z-98） */
 .opt{display:inline-flex;gap:calc(var(--sp,1)*5px);align-items:center;font-size:calc(12px*var(--fs,1));opacity:.9}.opt.dis{opacity:.45}.opt input{width:16px;height:16px;margin:0}
 #noobj{padding:calc(var(--sp,1)*8px) calc(var(--sp,1)*10px);border:var(--bw,2px) dashed var(--line);border-radius:calc(var(--rk,1)*10px)}#noobj[hidden]{display:none}
@@ -289,7 +301,7 @@ body.dropping iframe{pointer-events:none}   /* ドラッグ中だけ、コンソ
 #mmTitle{width:100%;box-sizing:border-box;font-size:calc(16px*var(--fs,1));padding:calc(var(--sp,1)*7px) calc(var(--sp,1)*9px)}
 #mmTa{flex:1;min-height:220px;width:100%;box-sizing:border-box;resize:none;font:16px/1.6 var(--font);padding:calc(var(--sp,1)*10px);border:var(--bw,1px) solid var(--line);border-radius:calc(var(--rk,1)*8px);background:var(--pane);color:var(--ink)}
 .startcard{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100% - 16px);box-sizing:border-box;background:var(--pane);color:var(--ink);border:var(--bw,1px) solid var(--line);border-radius:calc(var(--rk,1)*12px);padding:calc(var(--sp,1)*8px) calc(var(--sp,1)*10px);box-shadow:0 4px 16px rgba(0,0,0,.2)}
-.startcard .row{justify-content:center;gap:calc(var(--sp,1)*5px)}.startcard .row button{padding:calc(var(--sp,1)*6px) calc(var(--sp,1)*8px);font-size:calc(13px*var(--fs,1))}#stX{min-width:30px}
+.startcard .row{justify-content:center;flex-wrap:wrap;gap:calc(var(--sp,1)*5px)}.startcard .row button{padding:calc(var(--sp,1)*6px) calc(var(--sp,1)*8px);font-size:calc(13px*var(--fs,1))}#stX{min-width:30px}
 .startcard .stfoot{justify-content:space-between;margin-top:calc(var(--sp,1)*6px)}   /* 「次回から…」と✕を同じ段に（✕だけが下の段に取り残されない。台帳Z-234） */
 @media (max-width:400px){.startcard .row button{padding:calc(var(--sp,1)*6px) calc(var(--sp,1)*6px);font-size:calc(12.5px*var(--fs,1))}}
 /* ===== 使いやすさの整備（台帳Z-233。2026-10-31）=====

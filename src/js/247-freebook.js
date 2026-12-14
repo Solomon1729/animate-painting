@@ -58,6 +58,7 @@ function startCard(){
   $('stDraw').onclick=hide;$('stX').onclick=hide;
   $('stImg').onclick=()=>{hide();pickImages()};
   $('stSmp').onclick=()=>{hide();startSample()};
+  $('stBear').onclick=()=>{hide();demoBear()};
   $('stPref').onchange=e=>{try{if(e.target.checked)localStorage.setItem(START.LS,'sample');else localStorage.removeItem(START.LS)}catch(_){note('この端末では、この設定を覚えられません')}};
 }
 

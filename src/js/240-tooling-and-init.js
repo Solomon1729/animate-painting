@@ -167,7 +167,7 @@ function tpApply(){
   $('tpfb').classList.toggle('on',UIS.tpf);$('tpfb').textContent=UIS.tpf?'🪟 操作窓を下に戻す':'🪟 操作窓を分離';
   document.body.classList.toggle('tpt',UIS.t);$('tpa').classList.toggle('on',UIS.t);$('tpa').setAttribute('aria-pressed',UIS.t?'true':'false');
   if(UIS.tpf){tpClamp();tpPos()}
-  fit();
+  fit();tpCov();
 }
 function tpToggle(){UIS.tpf=!UIS.tpf;if(UIS.tpf&&frameMode==='n'){/* 通常枠でも浮かせられる */}tpApply();if(UIS.tpf){requestAnimationFrame(()=>{tpClamp();tpPos()})}}
 $('tpfb').onclick=tpToggle;$('tpd').onclick=tpToggle;
@@ -175,14 +175,15 @@ $('tpa').onclick=()=>{UIS.t=!UIS.t;tpApply()};
 (function(){
   /* 持ち手は上（#grip）と下（#grip2）の2つ。ボタン以外のどこを掴んでも動かせる（右端の⠿も含む） */
   let m=null,lastUp=0,lx=0,ly=0;
-  const reset=()=>{if(UIS.tpf){UIS.x=UIS.y=UIS.w=UIS.h=null;tpApply();requestAnimationFrame(()=>{tpClamp();tpPos()})}else{document.documentElement.style.removeProperty('--bigh');document.documentElement.style.removeProperty('--tph')}};
+  const reset=()=>{if(UIS.tpf){UIS.x=UIS.y=UIS.w=UIS.h=null;tpApply();requestAnimationFrame(()=>{tpClamp();tpPos()})}else{for(const k of['--bigh','--tph','--tpdh'])document.documentElement.style.removeProperty(k)}};
   const down=e=>{
     if(e.button>0||e.target.closest('button'))return;const g=e.currentTarget,r=$('tp').getBoundingClientRect(),bd=document.body;
-    m={g,id:e.pointerId,sx:e.clientX,sy:e.clientY,x:r.left,y:r.top,h:r.height,bh:$('wrap').getBoundingClientRect().height,mode:UIS.tpf?'move':bd.classList.contains('big')?'big':'fs',moved:false};
+    m={g,id:e.pointerId,sx:e.clientX,sy:e.clientY,x:r.left,y:r.top,h:r.height,bh:$('wrap').getBoundingClientRect().height,mode:UIS.tpf?'move':tpCoverTop()!==Infinity?'dock':bd.classList.contains('big')?'big':'fs',moved:false};
     try{g.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()};
   const move=e=>{
     if(!m||e.pointerId!==m.id)return;const dx=e.clientX-m.sx,dy=e.clientY-m.sy;if(Math.abs(dx)+Math.abs(dy)>4)m.moved=true;
     if(m.mode==='move'){UIS.x=m.x+dx;UIS.y=m.y+dy;tpClamp();tpPos()}
+    else if(m.mode==='dock')rootSet('--tpdh',cl(m.h-dy,TPG,innerHeight*.92)+'px');   /* 窓の高さだけが変わる（作品の枠は画面いっぱいのまま。台帳Z-317） */
     else if(m.mode==='big')rootSet('--bigh',cl(m.bh+dy,160,innerHeight-110)+'px');
     else rootSet('--tph',cl(m.h-dy,120,innerHeight*.86)+'px')};
   const end=e=>{if(!m)return;const t=performance.now();if(e&&e.type==='pointerup'&&!m.moved){if(t-lastUp<380&&Math.hypot(e.clientX-lx,e.clientY-ly)<12){reset();lastUp=0}else{lastUp=t;lx=e.clientX;ly=e.clientY}}m=null};
@@ -208,6 +209,9 @@ $('tpa').onclick=()=>{UIS.t=!UIS.t;tpApply()};
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('mV').hidden||!$('mA').hidden){menuClose();return}if(frameMode==='f')setFrame(frPrev)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&frameMode==='f')setFrame(frPrev)});
 if(window.ResizeObserver)new ResizeObserver(()=>fit()).observe($('wrap'));
+/* 操作窓が作品の枠を隠している高さ（--tpcov）。入口カードやメニューを、窓の上に出すために使う（台帳Z-317） */
+function tpCov(){const t=tpCoverTop();rootSet('--tpcov',(t===Infinity?0:Math.max(0,Math.round($('wrap').getBoundingClientRect().bottom-t)))+'px')}
+if(window.ResizeObserver)new ResizeObserver(tpCov).observe($('tp'));
 addEventListener('resize',()=>{fit();tpClamp();if(UIS.tpf)tpPos()});
 
 setFrame('b',true);tpApply();pzSync();fit();canvasUi();add();add();setSel(AC[0]);setTab('pl');initExtra();armTips(document);

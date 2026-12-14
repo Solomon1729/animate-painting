@@ -2,7 +2,7 @@
 </head>
 <body>
 <h1>アクションメーカー</h1>
-<div class="row" id="topbar"><button id="undo" aria-label="元に戻す">↩ 戻す</button><button id="redo" aria-label="やり直す">↪</button><select id="demo" aria-label="サンプル"><option value="">🎬 サンプルを見る</option><option value="a">ぱくぱく（マスク）</option><option value="b">ぐにゃぐにゃ（歪み）</option><option value="c">描いた丘をボールが転がる（お絵かき×物理）</option><option value="d">絵がふりこ（周期の理論値つき）</option><option value="e">ばねにぶら下がる絵（周期の理論値つき）</option><option value="f">ドミノ倒し（描いた坂）</option><option value="g">ニュートンのゆりかご</option><option value="h">鉄球で積み木をこわす</option></select></div>
+<div class="row" id="topbar"><button id="undo" aria-label="元に戻す">↩ 戻す</button><button id="redo" aria-label="やり直す">↪</button><select id="demo" aria-label="サンプル"><option value="">🎬 サンプルを見る</option><option value="bear">クマと大きい魚（マスク）</option><option value="a">ぱくぱく（マスク）</option><option value="b">ぐにゃぐにゃ（歪み）</option><option value="c">描いた丘をボールが転がる（お絵かき×物理）</option><option value="d">絵がふりこ（周期の理論値つき）</option><option value="e">ばねにぶら下がる絵（周期の理論値つき）</option><option value="f">ドミノ倒し（描いた坂）</option><option value="g">ニュートンのゆりかご</option><option value="h">鉄球で積み木をこわす</option></select></div>
 <div id="wrap"><canvas id="cv"></canvas><div class="crdl" id="crdp" hidden></div><div class="crdl o" id="crdo" hidden></div><canvas class="lupe" id="lupe" width="132" height="132" hidden aria-hidden="true"></canvas>
 <div class="cbar" id="cz"><button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">－</button><button id="hand" aria-label="画面を動かす（常にドラッグでパン）">✋</button><button id="un2" aria-label="元に戻す">↩</button><button id="rd2" aria-label="やり直す">↪</button></div>
 <div class="cbar" id="cm"><button id="mnv" aria-label="表示メニュー（枠の大きさ・固定・1倍・操作窓）" aria-haspopup="true" aria-expanded="false">👁</button><button id="mna" aria-label="操作メニュー（とめる・戻す・保存・録画・画像追加）" aria-haspopup="true" aria-expanded="false">🎬</button></div>
@@ -38,6 +38,7 @@
   <div class="row" id="uiSeg" role="group" aria-label="操作方式の切り替え"><button type="button" data-ui="box" aria-pressed="true" aria-label="ツールボックス方式：道具を並べた小さな枠で操作する">🧰 ツールボックス</button><button type="button" data-ui="win" aria-pressed="false" aria-label="操作ウィンドウ方式：タブで切り替える従来の操作窓">🪟 操作ウィンドウ</button></div>
   <div class="cmh">再生</div>
   <button id="pz" aria-label="止める／うごかす">⏸ とめる</button>
+  <button id="mBear" aria-label="サンプルアニメ：クマが大きい魚をくわえて食べる（今の作品は置き換わる。元に戻すで戻せる）">🐻 サンプル：クマと魚</button>
   <div class="cmh" id="mPh" hidden>物理</div>
   <button id="mPhArt" aria-label="選んでいる絵に物理を付ける／外す（付けると、見えている輪郭が当たり判定になって動く）" hidden>🌍 この絵に物理を付ける</button>
   <button id="mPlay" aria-label="物理のオン・オフ（オン：物理が絵に当たって動く／オフ：物理を当てず、絵は置いたとおり）" aria-pressed="false" hidden>🌍 物理：オフ</button>
@@ -75,7 +76,7 @@
 <div id="tbxTop"></div>
 
 <div class="pane" id="tp">
-  <div id="grip"><span id="gdrag" aria-label="操作窓の持ち手（ドラッグ。分離中は移動、そうでなければ高さ。ダブルタップで元に戻す）"></span><button id="tpa" aria-label="操作窓を透け透けにする（オン／オフ。分離中）" aria-pressed="true">透</button><button id="tpd" aria-label="操作窓を作品の上に浮かせる／下に戻す">🪟</button><button id="tc" aria-label="パネルを開閉">▾</button></div>
+  <div id="grip"><span id="gdrag" aria-label="操作窓の持ち手（ドラッグ。分離中は移動、そうでなければ高さ。ダブルタップで元に戻す）"></span><button id="tpa" aria-label="操作窓を透け透けにする（オン／オフ）" aria-pressed="true">透</button><button id="tpd" aria-label="操作窓を作品の上に浮かせる／下に戻す">🪟</button><button id="tc" aria-label="パネルを開閉">▾</button></div>
   <div id="dvtray" role="toolbar" aria-label="装置トレー（装置を画面へドラッグして置く）" hidden></div>
   <div id="tpb">
   <div class="grp tlp" id="tlp" hidden>
@@ -563,7 +564,7 @@
 </div>
 <!-- 起動直後の入口（台帳Z-221）。起動時にキャンバスの上へ移す -->
 <div id="startcard" class="startcard" hidden>
-  <div class="row"><button id="stDraw" aria-label="白紙にそのまま描く（ペンが選ばれています）">✏️ 白紙に描く</button><button id="stImg" aria-label="絵（画像）を読み込む">🖼 絵を読み込む</button><button id="stSmp" aria-label="サンプルの絵（絵文字2個）を置いて始める">🎬 サンプルの絵</button></div>
+  <div class="row"><button id="stDraw" aria-label="白紙にそのまま描く（ペンが選ばれています）">✏️ 白紙に描く</button><button id="stImg" aria-label="絵（画像）を読み込む">🖼 絵を読み込む</button><button id="stSmp" aria-label="サンプルの絵（絵文字2個）を置いて始める">🎬 サンプルの絵</button><button id="stBear" aria-label="サンプルアニメ：クマが大きい魚をくわえて食べる（マスクの使い方の見本）">🐻 クマと魚</button></div>
   <div class="row stfoot"><label class="note" style="display:flex;gap:6px;align-items:center;margin:0"><input type="checkbox" id="stPref">次回からサンプルの絵で始める</label><button id="stX" aria-label="この案内を閉じる">✕</button></div>
 </div>
 <script>

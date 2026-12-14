@@ -3,7 +3,7 @@
    物理の計算・答え合わせ（ask）は実験（PHS）に任せるので、どれも「見た目はお絵かき、中身は物理として正しい」。
    縮尺：キャンバスの横幅＝8m（ART.W）。床の高さは 0.5m（下に地面の絵）。x右・y上（m）。
    どれも実験（保存される）なので、物理タブの条件スライダー・答え合わせ・グラフ・矢印がそのまま使える。 */
-const dmK=()=>W/ART.W,dmFx=x=>x/ART.W,dmFy=y=>1-y*W/(ART.W*H);
+const dmK=()=>W/ART.W,dmFx=x=>x/ART.W,dmFy=y=>1-paperHidden()/H-y*W/(ART.W*H);
 function dmLong(a,Lm){a.size=Lm*dmK()/S0}
 function dmPut(a,x,y,Lm){a.fx=dmFx(x);a.fy=dmFy(y);if(Lm)dmLong(a,Lm);return a}
 function dmActor(src,name,x,y,Lm){const a=typeof src==='string'?add(src):add('',src);a.name=name;return dmPut(a,x,y,Lm)}

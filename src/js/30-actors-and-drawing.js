@@ -72,11 +72,17 @@ const mot=l=>{const r={x:0,y:0,r:0,s:0},f=editing||tool!=='move'||!!drawOnly;   
    枠「大」では、持ち手で窓を上下させる・分離して浮かせる／戻す・折りたたむ・アドレスバーの出入り・キーボードで、枠（#wrap）の高さは頻繁に変わる。
    そこで紙の高さは、枠「大」の間は`FITB.h`に持ち、**明示の操作（fit(true)＝枠の切り替え・キャンバスの大きさの変更）と、枠の幅が変わった時（向き・ウィンドウ幅）だけ**測り直す。
    枠が紙より低い間は紙の下側が隠れ、高い間は紙の下に余白が出る（紙は伸縮しない。画面に見えている範囲は`vis()`）。 */
-const FITB={w:0,h:0};let FITLAST='';
+const FITB={w:0,h:0,see:0};let FITLAST='';
+/* 操作窓が作品の枠の上に重なっている時（スマホの枠「大」。台帳Z-317）の、窓の上端（画面の座標）。重なっていなければ無限大 */
+function tpCoverTop(){
+  const b=document.body.classList;if(!b.contains('big')||b.contains('tpf')||b.contains('ubox'))return Infinity;
+  const t=$('tp');if(getComputedStyle(t).position!=='fixed')return Infinity;
+  const r=t.getBoundingClientRect();return r.height>0?r.top:Infinity;
+}
 function fit(redo){
   const bd=document.body,big=bd.classList.contains('big'),fs=bd.classList.contains('fs')||big,r=$('wrap').getBoundingClientRect();
   let rh=r.height;   /* 紙を収める箱の高さ */
-  if(big){if(redo===true||!(FITB.h>0)||Math.abs(FITB.w-r.width)>1){FITB.w=r.width;FITB.h=r.height}rh=FITB.h}else FITB.h=0;
+  if(big){if(redo===true||!(FITB.h>0)||Math.abs(FITB.w-r.width)>1){FITB.w=r.width;FITB.h=r.height;FITB.see=Math.min(r.height,tpCoverTop()-r.top)}rh=FITB.h}else FITB.h=0;
   let nW,nH,nD,cw,ch,sw,sh,sm;
   const rk=hk?0:VR&3,odd=rk&1;   /* ビューワーの回転（書き出し中は回さない）（Z-307）：90度・270度の時は、回した後の外接の箱（高さnW×幅nH）を枠に収める。回す前の箱は、中心を枠の中心に合わせる */
   const rm=(nW,nH)=>{const ml=(r.width-nW)/2;return fs?((rh-nH)/2)+'px auto 0 '+ml+'px':((nW-nH)/2)+'px auto '+((nW-nH)/2)+'px '+ml+'px'};
@@ -90,7 +96,7 @@ function fit(redo){
     /* 指定サイズ：縦横比を保って枠に収める。W・Hは小数のまま持ち、書き出し（hk）ではキャンバスの画素数をちょうどDOC.w×hk・DOC.h×hkにする（四捨五入の1pxのずれを出さない） */
     const a=DOC.w/DOC.h;let w=Math.max(1,r.width),h=w/a;const mh=fs?Math.max(1,rh):Math.max(160,innerHeight*.8);if(h>mh){h=mh;w=h*a}
     nW=Math.max(1,w);nH=Math.max(1,nW/a);nD=hk?DOC.w*hk/nW:Math.min(devicePixelRatio||1,2);
-    cw=Math.round(nW*nD);ch=Math.round(nH*nD);sw=nW+'px';sh=nH+'px';sm=(fs?Math.max(0,(rh-nH)/2):0)+'px auto 0';
+    cw=Math.round(nW*nD);ch=Math.round(nH*nD);sw=nW+'px';sh=nH+'px';sm=(fs?Math.max(0,((big&&nH<=FITB.see?FITB.see:rh)-nH)/2):0)+'px auto 0';
   }else{
     nD=hk||Math.min(devicePixelRatio||1,2);nW=Math.max(1,Math.round(r.width));nH=fs?Math.max(1,Math.round(rh)):nW;cw=nW*nD;ch=nH*nD;sw='';sh=nH+'px';sm='';
   }
@@ -108,9 +114,10 @@ function fit(redo){
    「見えている中央」「見えている下端」を使う処理（ズームの中心・画像を置く位置・太さの目安・拡大窓・座標のラベル）は、W/2・Hではなくこれを使う（台帳Z-115） */
 function vis(){
   const r=$('wrap').getBoundingClientRect(),c=cv.getBoundingClientRect(),w=W||1,h=H||1;
-  let X0=r.left-c.left,Y0=r.top-c.top,X1=r.right-c.left,Y1=r.bottom-c.top;
+  const bot=hk?r.bottom:Math.min(r.bottom,tpCoverTop());   /* 操作窓に隠れている所は「見えていない」（台帳Z-317） */
+  let X0=r.left-c.left,Y0=r.top-c.top,X1=r.right-c.left,Y1=bot-c.top;
   if(VR&3){   /* 回している時は、枠の四隅を回す前の座標に戻して、その外接の箱を見る */
-    const q=[[r.left,r.top],[r.right,r.top],[r.left,r.bottom],[r.right,r.bottom]].map(p=>cvLoc(p[0],p[1],c));
+    const q=[[r.left,r.top],[r.right,r.top],[r.left,bot],[r.right,bot]].map(p=>cvLoc(p[0],p[1],c));
     X0=Math.min(...q.map(p=>p.x));X1=Math.max(...q.map(p=>p.x));Y0=Math.min(...q.map(p=>p.y));Y1=Math.max(...q.map(p=>p.y))}
   const x0=Math.max(0,X0),y0=Math.max(0,Y0),x1=Math.min(w,X1),y1=Math.min(h,Y1);
   return x1>x0+1&&y1>y0+1?{x0,y0,x1,y1,cx:(x0+x1)/2,cy:(y0+y1)/2}:{x0:0,y0:0,x1:w,y1:h,cx:w/2,cy:h/2};
