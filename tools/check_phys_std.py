@@ -242,7 +242,7 @@ def main():
 
         # ---------- P8 一緒に使う ----------
         reset()
-        ev("()=>{$('scArtB').click();A.ch.m={a:.3,hz:1,w:'sin',d:0,e:0,ph:0};A.fy=.3;RUN.dirty=true;scnTick(0)}")
+        ev("()=>{setSel(A);$('scArtB').click();A.ch.m={a:.3,hz:1,w:'sin',d:0,e:0,ph:0};A.fy=.3;RUN.dirty=true;scnTick(0)}")
         ev("()=>{const S=RUN.sess;for(let i=0;i<30;i++)S.step();RUN.playing=false;paintFrame()}")
         r = ev("()=>({role:!!scnRoleOf(A),t:RUN.sess.W.t,m:A.ch.m.a})")
         chk('P8 動き（動きタブ）がある絵にも物理が付き、一緒に実行できる', r['role'] and r['t'] > 0 and r['m'] == .3, r)

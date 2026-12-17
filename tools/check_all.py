@@ -20,7 +20,7 @@ HTML = os.path.abspath(opt('--html', 'index.html')); JOBS = int(opt('--jobs', 3)
 VERBOSE = '--verbose' in argv
 # ブラウザの検査（python。引数＝結合HTML）。新しい検査は、ここに名前を1つ足す
 PY = ['adj_same*', 'assist', 'clone', 'commit', 'compare', 'eraser_tabs', 'export_view', 'fixes', 'foundation', 'frontend', 'hidden_limits',
-      'density', 'brush_scale', 'import_limits', 'jaggy', 'liquid', 'merge', 'modes', 'phys_contactpt', 'phys_link', 'phys_pick', 'phys_std', 'phys_tray', 'phys_view', 'physics', 'output_size',
+      'density', 'brush_scale', 'import_limits', 'jaggy', 'link', 'liquid', 'merge', 'modes', 'phys_contactpt', 'phys_link', 'phys_pick', 'phys_std', 'phys_tray', 'phys_view', 'physics', 'output_size',
       'pinadd*', 'pixel_view', 'rot90', 'rotate', 'select', 'setapi', 'size_manual', 'skin', 'timelapse', 'toolbox', 'ui', 'undo_bite', 'vdmax', 'vdseq', 'vdswap',
       'viewer_quality', 'warppen', 'winx']   # VP（ビジュアルプログラミング）・機能コレクション・取り込みHTMLの検査は、別リポジトリのVP側（tools/check_all.py）
 # node の検査（エンジン・核。ブラウザ不要）：(名前, 引数)

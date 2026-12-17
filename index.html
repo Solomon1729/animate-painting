@@ -771,7 +771,7 @@ body.ubox #tbxD:not([hidden]){position:sticky;top:0;z-index:2;cursor:move;backgr
     <div class="row"><span class="lab">プリセット</span><span class="note" style="margin:0">選んだ側に入ります</span></div>
     <div class="row" id="pr"></div>
     <div id="chs"></div>
-    <div class="note">「大きさ」は実際に動く距離（片側）です。基準が「中心」なら置いた位置を中心に両側へ、「はじ」なら置いた位置から大きさぶん離れて戻ります。方向は0°＝左右、90°＝上下、その間は斜め。ピンクの点線が動く範囲です。「回転」の半径は0だとその場で回転、大きくすると軌道を描きます。「のび縮み」の支点は、伸び縮みの基準になる位置です。</div>
+    <div class="note">「大きさ」は実際に動く距離（片側）です。基準が「中心」なら置いた位置を中心に両側へ、「はじ」なら置いた位置から大きさぶん離れて戻ります。方向は0°＝左右、90°＝上下、その間は斜め。ピンクの点線が動く範囲です。「回転」の半径は0だとその場で回転、大きくすると軌道を描きます。「のび縮み」の支点は、伸び縮みの基準になる位置です。「速さの変動」は、はやさが時々速くなったり遅くなったりする度合いです。プリセットの「はげしく揺らす」「揺れをなくす」は、往復（移動）はそのままで、回転とのび縮みだけを変えます。</div>
   </div>
 
   <div class="tab" data-tab="wp"><div id="wp">
@@ -1240,7 +1240,9 @@ const H0=p=>p<.3?E(p/.3):p<.55?1:p<.85?1-E((p-.55)/.3):0;
 const WV={sin:p=>Math.sin(p*6.2832),bounce:p=>2*Math.abs(Math.sin(p*Math.PI))-1,hold:p=>2*H0(p)-1,step:p=>Math.sin(6.2832*Math.floor(p*6)/6)/.866,ramp:p=>2*p-1,
  tri:p=>p<.5?4*p-1:3-4*p,decay:p=>Math.sin(p*31.416)*Math.exp(-4*p),kick:p=>2*(p<.12?E(p/.12):1-E((p-.12)/.88))-1,
  noise:p=>(Math.sin(p*12.566+1)+Math.sin(p*18.85+2)*.6+Math.sin(p*31.416+4)*.4)/2,circle:p=>Math.sin(p*6.2832),eight:p=>Math.sin(p*6.2832)};
-const cc0=()=>({a:0,hz:1,w:'sin',d:0,e:0,ph:0});
+const cc0=()=>({a:0,hz:1,w:'sin',d:0,e:0,ph:0,v:0});
+/* 速さの変動（台帳Z-320）。-1〜+1でゆっくり揺れる値。はやさに (1＋変動×この値) を掛ける＝変動0で一定、1で止まりかけ〜2倍 */
+const wob=t=>(Math.sin(t*2.1)+Math.sin(t*3.7+1.3)*.7+Math.sin(t*.9+4)*.6)/2.3;
 const mkc=()=>({m:cc0(),r:cc0(),s:cc0()});
 
 const Z={s:1,x:0,y:0};
@@ -1795,7 +1797,7 @@ function drawRangeBox(){
    旧・簡易の物理（絵ごとの l.phys・床・壁・定規）は台帳Z-197 で新しい物理に統合して消した。このファイル名は、読み込み順と台帳の参照のため残している ===== */
 function loop(ts){
   const raw=ts-last,dt=Math.min(raw/1000,.05);last=ts;perfTick(warpMs);if(++fc%12===0)syncNums();
-  if(!paused)for(const l of AC){for(const[k]of K){const c=l.ch[k];c.ph=(c.ph+dt*gs*c.hz)%1}for(const p of l.pins)p.ph=(p.ph+dt*gs*p.hz)%1}
+  if(!paused)for(const l of AC){for(const[k]of K){const c=l.ch[k];c.ph=(c.ph+dt*gs*c.hz*(c.v?1+c.v*wob(c.vt=(c.vt||0)+dt*gs):1))%1}for(const p of l.pins)p.ph=(p.ph+dt*gs*p.hz)%1}
   if(SCN.on)scnTick(dt);wbTick(dt);if(typeof liqTick==='function')liqTick(dt);paintFrame();crdTick();lupeTick();adjPump();sizeTick();
   const zz=Z.s!==1||Z.x!==0||Z.y!==0;if(zz!==zshown){zshown=zz;$('zr').disabled=!zz}
   requestAnimationFrame(loop);
@@ -4958,6 +4960,9 @@ const PR=[
  ['往復',{sel:{m:[.3,1,'sin',0]}}],
  ['回転',{sel:{r:[180,.4,'ramp']}}],
  ['ぶるぶる',{sel:{m:[.03,9,'sin',0],r:[2,11,'sin']}}],
+ /* 次の2つは、往復（移動）はそのままで、揺れ（回転・のび縮み）だけを変える（台帳Z-320） */
+ ['はげしく揺らす',{fn:l=>{Object.assign(l.ch.r,{a:14,hz:7,w:'sin',e:0,v:.6});Object.assign(l.ch.s,{a:.07,hz:9,w:'sin',e:0,v:.6})}}],
+ ['揺れをなくす',{fn:l=>{l.ch.r.a=l.ch.s.a=0}}],
  ['引き上げ(止め動き)',{c:{s:[.06,3,'sin']},o:{m:[.35,1.3,'hold',90,1]}}],
  ['出し入れ(止め動き)',{c:{r:[-5,1.2,'hold',0,1]},o:{m:[.25,1.2,'hold',0,1]}}],
  ['かたむけ(止め動き)',{c:{m:[.04,.5,'hold',90,1]},o:{r:[-40,.5,'hold',0,1]}}]
@@ -4965,7 +4970,7 @@ const PR=[
 function ap(l,s){for(const[k]of K)l.ch[k]=cc0();for(const k in s)l.ch[k]={a:s[k][0],hz:s[k][1],w:s[k][2],d:s[k][3]||0,e:s[k][4]||0,ph:0}}
 function pairOf(){return[sel,sel.toType==='layer'?null:byId(sel.to)]}
 PR.forEach(([n,p])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{
-  if(p.sel)ap(sel,p.sel);else{const[c,o]=pairOf();if(c)ap(c,p.c||{});if(o)ap(o,p.o||{})}renderCh()};$('pr').appendChild(b)});
+  if(p.fn)p.fn(sel);else if(p.sel)ap(sel,p.sel);else{const[c,o]=pairOf();if(c)ap(c,p.c||{});if(o)ap(o,p.o||{})}renderCh()};$('pr').appendChild(b)});
 
 const fm=(k,v)=>k==='m'?Math.round(v*S0)+'px':k==='r'?v+'°':Math.round(v*100)+'%';
 function renderCh(){
@@ -4975,6 +4980,7 @@ function renderCh(){
     <label>大きさ<b class="v">${fm(k,c.a)}</b><input type="range" data-k="${k}" data-p="a" min="${-mx}" max="${mx}" step="${st}" value="${c.a}"></label>
     ${k==='m'?`<label>方向<b class="v">${c.d}°</b><input type="range" data-k="m" data-p="d" min="0" max="180" step="5" value="${c.d}"></label>`:''}
     <label>はやさ<b class="v">${c.hz}Hz</b><input type="range" data-k="${k}" data-p="hz" min=".1" max="12" step=".1" value="${c.hz}"></label>
+    <label>速さの変動<b class="v">${Math.round((c.v||0)*100)}%</b><input type="range" data-k="${k}" data-p="v" min="0" max="1" step=".05" value="${c.v||0}" aria-label="${n}の速さの変動（0で一定。大きいほど、速くなったり遅くなったりする）"></label>
     ${k==='r'?`<div class="row"><span class="lab">半径</span><input type="range" id="rr" min="0" max="2.5" step="0.05" value="${l.rr||0}" aria-label="回転の半径（0でその場回転）"></div>`:''}
     ${k==='s'?'<div class="row"><span class="lab">支点</span><span id="pvIn"></span></div>':''}
     </div>`}).join('');
@@ -4986,7 +4992,7 @@ $('chs').oninput=e=>{
   if(t.id==='rr'){sel.rr=+t.value;flashUntil=performance.now()+700;return}
   const k=t.dataset.k,p=t.dataset.p,c=sel.ch[k];if(!c)return;
   c[p]=p==='w'?t.value:+t.value;const v=t.parentNode.querySelector('.v');
-  if(v)v.textContent=p==='a'?fm(k,c.a):p==='hz'?c.hz+'Hz':c.d+'°';
+  if(v)v.textContent=p==='a'?fm(k,c.a):p==='hz'?c.hz+'Hz':p==='v'?Math.round(c.v*100)+'%':c.d+'°';
   if(p==='a'||p==='d')flashUntil=performance.now()+700;
 };
 
@@ -6411,16 +6417,19 @@ function snapImg(){
   /* 画素が大きすぎる時は倍率を下げる（上限LIM.exp。0＝制限なし。台帳Z-98） */
   if(OUT.m==='auto'&&bw*bh*k*k>limOr('exp')){const k2=Math.max(1,Math.floor(Math.sqrt(limOr('exp')/(bw*bh))));if(k2<k){note('画素が大きすぎる（上限 '+Math.round(LIM.exp/1e4)+'万画素）ので、倍率を'+k2+'×に下げて保存します（上限は、背景・出力タブの「⚙ 動作」の「上限の設定」で変えられます）',12000);k=k2}}
   /* 書き出しは、いつも紙全体を出す（拡大・移動していても。台帳Z-239。以前は、見ている範囲だけが同じ画素数で出ていた）。画面の拡大・移動は、終わったら元に戻す */
-  const z0={s:Z.s,x:Z.x,y:Z.y};Z.s=1;Z.x=0;Z.y=0;
-  hk=k;adjHQ=true;fit();
-  try{
-    paintFrame();
+  paperShot(k,()=>{
     if(f==='pdf'){
       /* finallyでfit()するとcvが作り直されるので、今のうちに複製する */
       const t=document.createElement('canvas');t.width=cv.width;t.height=cv.height;t.getContext('2d').drawImage(cv,0,0);
       outPdf(t,'アクションメーカー');
     }else cv.toBlob(b=>{if(b)showOut(URL.createObjectURL(b),'img',jpg?'jpg':'png')},jpg?'image/jpeg':'image/png',.92);
-  }finally{adjHQ=false;hk=0;Z.s=z0.s;Z.x=z0.x;Z.y=z0.y;fit();paintFrame()}
+  });
+}
+/* 紙全体を k 倍で描いて、fn(canvas) を呼ぶ。終わったら画面を元へ戻す（静止画の保存と、外との受け渡し口が使う） */
+function paperShot(k,fn){
+  const z0={s:Z.s,x:Z.x,y:Z.y};Z.s=1;Z.x=0;Z.y=0;
+  hk=k;adjHQ=true;fit();
+  try{paintFrame();return fn(cv)}finally{adjHQ=false;hk=0;Z.s=z0.s;Z.x=z0.x;Z.y=z0.y;fit();paintFrame()}
 }
 $('snap').onclick=snapImg;$('sn2').onclick=snapImg;
 
@@ -6684,7 +6693,7 @@ function bearArt(){
   return{body,jaw,fish,mBody:mask(1000,q=>{head(q);arms(q)}),mJaw:mask(400,q=>{q.translate(200,200);jawShape(q)})};
 }
 function demoBear(){
-  const art=bearArt();resetAll();BG.m='solid';BG.c='#d6efff';bgUi();setTab('pl');
+  const art=bearArt();resetAll();BG.m='solid';BG.c='#d6efff';bgUi();setTab('mo');
   /* 見えている範囲（上のボタンの下から）に、幅960×高さ1420の構図を収める（魚の尾は、その下へはみ出してよい） */
   const v=vis(),top=v.y0+48,vw=v.x1-v.x0,vh=Math.max(120,v.y1-top-4),k=Math.min(vw/960,vh/1420);
   const X=x=>((v.x0+v.x1)/2+(x-500)*k)/W,Y=y=>(top+(vh-1420*k)/2+(y-20)*k)/H,SZ=u=>u*k/S0;
@@ -6693,8 +6702,9 @@ function demoBear(){
   const fish=add(null,art.fish,{name:'大きい魚',fx:X(500),fy:Y(1092),size:SZ(1100),to:curLid,toType:'layer',maskTo:true});
   cs(jaw,'m',[30*k/S0,2.4,'sin',270,1]);cs(bear,'r',[1.2,.85,'noise']);
   cs(fish,'m',[230*k/S0,.85,'kick',90,1]);cs(fish,'r',[5,3.1,'sin']);cs(fish,'s',[.035,5.2,'sin']);
+  fish.ch.m.v=.5;fish.ch.r.v=.3;   /* 上下の速さも揺れも、一定にしない */
   setSel(fish);Z.s=1;Z.x=Z.y=0;   /* 付いている絵を足す時の自動の画面移動を打ち消す（構図は、見えている範囲に合わせて置いてある） */
-  note('クマと魚：魚は「対象のマスクで隠す」（対象はレイヤー）。クマの頭・両腕と下あごのマスクの所だけ魚が消えるので、口の中に入り、手の奥にあるように見えます。',7000);
+  note('クマと魚：「動き」タブで、魚の揺れ（プリセット「はげしく揺らす」「揺れをなくす」）と、上下の速さ（往復の「はやさ」「速さの変動」）を変えられます。魚は、クマのマスクの所だけ消える設定なので、口の中に入って見えます。',9000);
 }
 $('mBear').onclick=()=>demoBear();
 $('demo').onchange=e=>{const f=Object.assign({bear:demoBear,a:demoA,b:demoB},ARTDEMOS)[e.target.value];if(f)f();e.target.value=''};
@@ -8594,7 +8604,7 @@ $('fadd').onchange=e=>{if(e.target.files&&e.target.files.length)addImages(e.targ
 $('oadd3').onclick=()=>{pushUndo();add()};
 $('ad2').onclick=pickImages;
 /* ドラッグ＆ドロップ（台帳Z-247）：**画面のどこに落としても受ける**。以前は作品の枠（#wrap）だけで、操作窓・ツールボックス・枠の外へ落とすと、ブラウザが画像そのものを開いて作業が消えた。
-   ・画像 → 作品へ追加（`addImages`。コンソール・モード選択を開いている間は、裏の作品へ足さずに知らせる）／HTML → ビジュアルプログラミングへ読み込む（`vplImportFile`。2466）。
+   ・画像 → 作品へ追加（`addImages`。コンソール・モード選択を開いている間は、裏の作品へ足さずに知らせる）／HTML・JSON → このアプリを読み込んだ側があれば渡す（`2482-link.js`）。
    ・ドラッグ中は、画面いっぱいの点線の枠（#drophint）で「落とせる」ことを示す。コンソールの中の枠（iframe）は、ドラッグ中だけ指を通さない（枠の中のページへ落ちて、そのページが開かれるのを防ぐ）。
    ・UIの一時状態：作品・Undo・保存には入れない。 */
 const DROP={el:null,tm:0};
@@ -8603,7 +8613,7 @@ function dropHint(on){
   clearTimeout(DROP.tm);
   if(!on){if(DROP.el)DROP.el.hidden=true;document.body.classList.remove('dropping');return}
   if(!DROP.el){const d=document.createElement('div');d.id='drophint';d.className='drophint';d.setAttribute('aria-hidden','true');document.body.appendChild(d);DROP.el=d}
-  DROP.el.textContent=(typeof vplImportFile!=='function')?'画像をここへ落とすと追加します':((typeof CONSOLE!=='undefined'&&CONSOLE.isOpen())?'HTMLファイルをここへ落とすと、ビジュアルプログラミングに読み込みます':'画像をここへ落とすと追加します（HTMLファイルは、ビジュアルプログラミングに読み込みます）');
+  DROP.el.textContent=(typeof LINK!=='undefined'&&LINK.host&&LINK.host.drop)?'画像はここへ落とすと追加します（HTML・JSONは、読み込んだ側のアプリで開きます）':'画像をここへ落とすと追加します';
   DROP.el.hidden=false;document.body.classList.add('dropping');
   DROP.tm=setTimeout(()=>dropHint(false),1500);   /* ドラッグが途中で消えた時の保険（dragoverが続く間は延ばされる） */
 }
@@ -8612,9 +8622,10 @@ function dropRoute(fs){
   const isImg=f=>/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(f.name||'');
   const hs=fs.filter(isHtml),im=fs.filter(f=>!isHtml(f)&&isImg(f));
   const js=fs.filter(f=>/\.json$/i.test(f.name||'')||f.type==='application/json');   /* 機能コレクションのJSON（台帳Z-288） */
-  if(js.length&&typeof ftImportFile==='function'){if(typeof ftLoad==='function')ftLoad();for(const f of js)ftImportFile(f);if(typeof FTC!=='undefined'&&FTC.root)FTC.root.open=true}
-  if(hs.length&&typeof vplImportFile==='function'){vplImportFile(hs[0],hs.length>1?hs.length-1:0)}
-  if((hs.length&&typeof vplImportFile!=='function')||(js.length&&typeof ftImportFile!=='function'))note('HTML・JSONの読み込みは、ビジュアルプログラミングを足した時だけ使えます（いまは本体だけです）');   /* VPは別リポジトリ。無い時は黙って無視せず知らせる */
+  if(hs.length||js.length){   /* HTML・JSONは、このアプリでは開かない。読み込んだ側があれば渡し、無ければ黙って無視せず知らせる */
+    if(typeof LINK!=='undefined'&&LINK.host&&LINK.host.drop)LINK.host.drop([...hs,...js]);
+    else note('このアプリで落として使えるのは画像です（HTML・JSONは、ビジュアルプログラミングのアプリで開いてください。作品ファイルは「読み込み」から）');
+  }
   if(im.length){
     if((typeof CONSOLE!=='undefined'&&CONSOLE.isOpen())||(typeof modeIsOpen==='function'&&modeIsOpen())){if(!hs.length)note('画像は、本体の画面に落とすと作品へ追加されます（いまはコンソール／モード選択が開いています）')}
     else addImages(im);
@@ -9127,8 +9138,7 @@ dvBuild();dvBind();
    出し方：**画面の右の縁（細い帯 #modeEdge）から中央へなぞる操作だけ**（台帳Z-246。ユーザー指示「モード変更は右スワイプで統一」。切り替え用のボタンは置かない。指でもマウスでも。コンソールの中でも同じ）
    ・帯の上で押して左へ56px以上、かつ横の動きが縦の1.6倍以上の時だけ。縦のスクロールはブラウザに任せる（touch-action:pan-y）。
      他の指が画面に触れている間は反応しない（ピンチ・2本指・✋と衝突しない）。操作窓の持ち手は押した所で捕まえている（setPointerCapture）ので、帯の上へ掃いても反応しない。
-   ・モードの一覧は MODES。窓の一新（モードごとの窓）は、各モードの open に足していく。実体があるのは「編集・アニメーション」「コンソール1（メモ帳）」「コンソール3（画像の見比べ）」。「コンソール2（ビジュアルプログラミング）」は、別リポジトリのVPを足した時だけ、VP側が実行時に足す（本体だけでは出ない）。
-     取り込んだHTML（`part`印つきの項目）は、`2474-mode-parts.js`が実行時に足す（台帳Z-283）。ここの固定の項目は変えない。
+   ・モードの一覧は MODES。窓の一新（モードごとの窓）は、各モードの open に足していく。実体があるのは「編集・アニメーション」「コンソール1（メモ帳）」「コンソール3（画像の見比べ）」。このアプリを読み込んだ側（ビジュアルプログラミングなど）は、受け渡し口（`2482-link.js`の`setHost`）で項目を足せる（`host`印。台帳Z-319）。コンソール2の番号は、ビジュアルプログラミング用に空けてある。
      **コンソールは1つにつきプロジェクト1つ**（台帳Z-245）。コンソールの項目は `con:true` を付け、`open()` で開く試作のidを渡す（`CONSOLE.open('memo')`）。
    ・UIの一時状態：作品・Undo・保存には入れない。 */
 const MODES=[
@@ -9149,9 +9159,7 @@ function modeUi(){
     b.innerHTML='<b></b><span></span>';b.firstChild.textContent=m.ico+' '+m.name+(here?'（いま）':'');b.lastChild.textContent=m.note;
     b.onclick=()=>modeSet(m.id);
     $('mdl').appendChild(b);
-    if(m.part&&typeof partActions==='function')$('mdl').appendChild(partActions(m));   /* 取り込んだHTMLの項目だけ、出力・ビジュアルプログラミングで開く・外す（2474-mode-parts.js） */
   }
-  if(typeof partAddBar==='function')$('mdl').appendChild(partAddBar());   /* 「HTMLを足す」 */
 }
 function modeOpen(){
   if(modeIsOpen())return;
@@ -12305,6 +12313,53 @@ SETAPI.set=function(id,v){
 /* 外の部品が、自分の設定を足す入口。一覧を作る時（初めて list／get／set が呼ばれる時）に f(add) が呼ばれる。すでに作ってあれば、すぐ呼ぶ。同じidは足さない */
 SETAPI.add=function(it){setapiInit();if(!it||typeof it.id!=='string'||Object.prototype.hasOwnProperty.call(SETAPI.by,it.id))return false;SETAPI.items.push(it);SETAPI.by[it.id]=it;return true};
 SETAPI.onInit=function(f){if(typeof f!=='function')return;if(SETAPI.ready){try{f(SETAPI.add)}catch(_){}}else SETAPI.ext.push(f)};
+/* ===== 外との受け渡し口（台帳Z-319。2026-12-15）=====
+   このアプリを別のアプリ（ビジュアルプログラミングなど）から枠（iframe）や別の窓で読み込んだ時に、作品・画像・設定をやり取りするための約束。
+   特定のアプリ向けの作りは入れない。仕様は AGENTS.md §0.5。
+   ・同じ出所の読み込み側：`枠.contentWindow.amLink` をそのまま呼ぶ。
+   ・出所が違う読み込み側：`postMessage({app:'action-maker',id:番号,op:'project.get',args:[…]},'*')`。返事は `{app:'action-maker',re:番号,ok,data|reason}`。
+     読み込まれた直後に、読み込み側へ `{app:'action-maker',event:'ready'}` を送る。作品・設定に触れる操作は、最初の1回だけ、画面で許可を聞く。
+     親の枠か、開いた窓（opener）からの知らせだけを受ける。 */
+const LINK={v:1,host:null,ok:null};
+const linkDataUrlFile=(url,name)=>{const m=/^data:(image\/[\w.+-]+);base64,(.*)$/s.exec(String(url||''));if(!m)throw new Error('画像のデータ（data:image/…;base64）ではありません');
+  const s=atob(m[2]),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new File([u],(name||'画像')+'.'+m[1].split('/')[1].split('+')[0],{type:m[1]})};
+const amLink={
+  app:'action-maker',v:LINK.v,
+  hello(){return{v:LINK.v,title:document.title,ops:Object.keys(LINK_OPS)}},
+  project:{get:()=>ser(),set:async text=>{await loadProj(String(text));return{objects:AC.length}}},   /* 作品ファイル（JSON）と同じ中身。読み込みは、元に戻せる */
+  image:{
+    get:(type)=>paperShot(1,c=>c.toDataURL(type==='jpg'?'image/jpeg':'image/png',.92)),   /* いま見えている場面の、紙全体 */
+    add:async(url,name)=>{const n=AC.length;await addImages([linkDataUrlFile(url,name)]);if(AC.length===n)throw new Error('画像を追加できませんでした');return{objects:AC.length}}
+  },
+  settings:{list:()=>SETAPI.list(),get:id=>SETAPI.get(id),set:(id,v)=>SETAPI.set(id,v)},
+  /* 読み込み側の画面を上に重ねる時に、再生を止める・戻す */
+  pause(on){if(on&&!paused){LINK.was=true;$('pl').click()}else if(!on&&LINK.was){LINK.was=false;if(paused)$('pl').click()}},
+  /* 読み込み側の登録：{modes:[{id,ico,name,note,before}], open(id), drop(files)}。modes はモード一覧に足し、選ぶと open(id) を呼ぶ。HTML・JSONを落とすと drop(files) を呼ぶ。呼び直すと入れ替える */
+  setHost(h){
+    for(let i=MODES.length;i--;)if(MODES[i].host)MODES.splice(i,1);
+    LINK.host=h||null;
+    for(const d of(h&&h.modes)||[]){
+      if(!d||typeof d.id!=='string'||MODES.some(m=>m.id===d.id))continue;
+      const e={id:d.id,host:true,ico:String(d.ico||'🧩'),name:String(d.name||d.id),note:String(d.note||''),open(){h.open(d.id)}},j=MODES.findIndex(m=>m.id===d.before);
+      if(j>=0)MODES.splice(j,0,e);else MODES.push(e);
+    }
+    if(modeIsOpen())modeUi();
+  }
+};
+const LINK_OPS={'project.get':amLink.project.get,'project.set':amLink.project.set,'image.get':amLink.image.get,'image.add':amLink.image.add,
+  'settings.list':amLink.settings.list,'settings.get':amLink.settings.get,'settings.set':amLink.settings.set};
+window.amLink=amLink;
+addEventListener('message',async e=>{
+  const m=e.data,src=e.source;
+  if(!m||m.app!=='action-maker'||typeof m.op!=='string'||!src||src===window||(src!==window.parent&&src!==window.opener))return;
+  const reply=o=>{try{src.postMessage(Object.assign({app:'action-maker',re:m.id},o),'*')}catch(_){}};
+  if(m.op==='hello'){reply({ok:true,data:amLink.hello()});return}
+  if(!Object.prototype.hasOwnProperty.call(LINK_OPS,m.op)){reply({ok:false,reason:'知らない操作です：'+m.op.slice(0,64)});return}
+  if(LINK.ok===null)LINK.ok=confirm('このアプリを読み込んでいるページが、作品や設定を読み書きしようとしています。許可しますか？\n\n許可すると、このページを閉じるまで聞きません。');
+  if(!LINK.ok){reply({ok:false,reason:'許可されませんでした'});return}
+  try{reply({ok:true,data:await LINK_OPS[m.op](...(Array.isArray(m.args)?m.args:[]))})}catch(err){reply({ok:false,reason:String(err&&err.message||err).slice(0,200)})}
+});
+if(window.parent!==window)try{window.parent.postMessage({app:'action-maker',event:'ready',data:{v:LINK.v}},'*')}catch(_){}
 /* ===== 自由帳（台帳Z-221）。起動時の状態を決めるので、manifestの最後に置く =====
    起動時の既定＝「自由帳」：A4縦・150dpi（白紙の既定と同じ）の白紙1枚が紙いっぱいにあり、ペンが選ばれ、ペンの補正が弱くオンの状態。
    ・作品ファイルを開いた時・「復元」を押した時は、その作品が優先（ここは起動時の1回だけ）。起動時は自動保存（am_auto）を上書きしない（dirtyProjを立てない）。

@@ -103,7 +103,8 @@ def g_layer(p):
     s.ev("mgMerge([LAYERS[0]],LAYERS[0])"); s.pg.wait_for_timeout(500)
     same('重なり順（AC順を入れ替えても保たれる）', a2, s.shot())
     # 動きのあるもの：動きの無い姿になる
-    s.reset(); s.ev("tool='clone';AC[0].ch.m.a=60;AC[0].ch.m.hz=1;AC[0].ch.m.ph=.25"); s.pg.wait_for_timeout(100)
+    # 再生を止めて位相を固定する（止めないと、機械が重い時に位相が進み、ちょうど揺れの中央（位置のずれ0）で撮ってしまい、前提の検査が不安定になる。2026-12-17）
+    s.reset(); s.ev("tool='clone';AC[0].ch.m.a=60;AC[0].ch.m.hz=1;AC[0].ch.m.ph=.25;paused=true"); s.pg.wait_for_timeout(100)
     rest = s.shot(); s.ev("tool='move'"); s.pg.wait_for_timeout(100); moving = s.shot()
     chk('（前提）動きの設定があると「動く」ツールでは位置がずれて見える', diff(rest, moving)[1] > 100, diff(rest, moving))
     s.ev("mgMerge([LAYERS[0]],LAYERS[0])"); s.pg.wait_for_timeout(500); s.ev("tool='clone'"); s.pg.wait_for_timeout(100)

@@ -3,7 +3,6 @@
   "fragments": [
     "document-prefix.html",
     "styles.css",
-    "?ext/vp.css",
     "document-before-script.html",
     "js/00-bootstrap.js",
     "js/01-limits.js",
@@ -65,7 +64,7 @@
     "js/2472-compare.js",
     "js/2473-liquid.js",
     "js/2481-setapi.js",
-    "?ext/vp.js",
+    "js/2482-link.js",
     "js/247-freebook.js",
     "document-suffix.html"
   ]
