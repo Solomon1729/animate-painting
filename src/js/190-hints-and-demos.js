@@ -90,7 +90,7 @@ function bearArt(){
   return{body,jaw,fish,mBody:mask(1000,q=>{head(q);arms(q)}),mJaw:mask(400,q=>{q.translate(200,200);jawShape(q)})};
 }
 function demoBear(){
-  const art=bearArt();resetAll();BG.m='solid';BG.c='#d6efff';bgUi();setTab('pl');
+  const art=bearArt();resetAll();BG.m='solid';BG.c='#d6efff';bgUi();setTab('mo');
   /* 見えている範囲（上のボタンの下から）に、幅960×高さ1420の構図を収める（魚の尾は、その下へはみ出してよい） */
   const v=vis(),top=v.y0+48,vw=v.x1-v.x0,vh=Math.max(120,v.y1-top-4),k=Math.min(vw/960,vh/1420);
   const X=x=>((v.x0+v.x1)/2+(x-500)*k)/W,Y=y=>(top+(vh-1420*k)/2+(y-20)*k)/H,SZ=u=>u*k/S0;
@@ -99,8 +99,9 @@ function demoBear(){
   const fish=add(null,art.fish,{name:'大きい魚',fx:X(500),fy:Y(1092),size:SZ(1100),to:curLid,toType:'layer',maskTo:true});
   cs(jaw,'m',[30*k/S0,2.4,'sin',270,1]);cs(bear,'r',[1.2,.85,'noise']);
   cs(fish,'m',[230*k/S0,.85,'kick',90,1]);cs(fish,'r',[5,3.1,'sin']);cs(fish,'s',[.035,5.2,'sin']);
+  fish.ch.m.v=.5;fish.ch.r.v=.3;   /* 上下の速さも揺れも、一定にしない */
   setSel(fish);Z.s=1;Z.x=Z.y=0;   /* 付いている絵を足す時の自動の画面移動を打ち消す（構図は、見えている範囲に合わせて置いてある） */
-  note('クマと魚：魚は「対象のマスクで隠す」（対象はレイヤー）。クマの頭・両腕と下あごのマスクの所だけ魚が消えるので、口の中に入り、手の奥にあるように見えます。',7000);
+  note('クマと魚：「動き」タブで、魚の揺れ（プリセット「はげしく揺らす」「揺れをなくす」）と、上下の速さ（往復の「はやさ」「速さの変動」）を変えられます。魚は、クマのマスクの所だけ消える設定なので、口の中に入って見えます。',9000);
 }
 $('mBear').onclick=()=>demoBear();
 $('demo').onchange=e=>{const f=Object.assign({bear:demoBear,a:demoA,b:demoB},ARTDEMOS)[e.target.value];if(f)f();e.target.value=''};

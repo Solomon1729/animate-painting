@@ -6,7 +6,9 @@ const H0=p=>p<.3?E(p/.3):p<.55?1:p<.85?1-E((p-.55)/.3):0;
 const WV={sin:p=>Math.sin(p*6.2832),bounce:p=>2*Math.abs(Math.sin(p*Math.PI))-1,hold:p=>2*H0(p)-1,step:p=>Math.sin(6.2832*Math.floor(p*6)/6)/.866,ramp:p=>2*p-1,
  tri:p=>p<.5?4*p-1:3-4*p,decay:p=>Math.sin(p*31.416)*Math.exp(-4*p),kick:p=>2*(p<.12?E(p/.12):1-E((p-.12)/.88))-1,
  noise:p=>(Math.sin(p*12.566+1)+Math.sin(p*18.85+2)*.6+Math.sin(p*31.416+4)*.4)/2,circle:p=>Math.sin(p*6.2832),eight:p=>Math.sin(p*6.2832)};
-const cc0=()=>({a:0,hz:1,w:'sin',d:0,e:0,ph:0});
+const cc0=()=>({a:0,hz:1,w:'sin',d:0,e:0,ph:0,v:0});
+/* 速さの変動（台帳Z-320）。-1〜+1でゆっくり揺れる値。はやさに (1＋変動×この値) を掛ける＝変動0で一定、1で止まりかけ〜2倍 */
+const wob=t=>(Math.sin(t*2.1)+Math.sin(t*3.7+1.3)*.7+Math.sin(t*.9+4)*.6)/2.3;
 const mkc=()=>({m:cc0(),r:cc0(),s:cc0()});
 
 const Z={s:1,x:0,y:0};

@@ -5,6 +5,9 @@ const PR=[
  ['往復',{sel:{m:[.3,1,'sin',0]}}],
  ['回転',{sel:{r:[180,.4,'ramp']}}],
  ['ぶるぶる',{sel:{m:[.03,9,'sin',0],r:[2,11,'sin']}}],
+ /* 次の2つは、往復（移動）はそのままで、揺れ（回転・のび縮み）だけを変える（台帳Z-320） */
+ ['はげしく揺らす',{fn:l=>{Object.assign(l.ch.r,{a:14,hz:7,w:'sin',e:0,v:.6});Object.assign(l.ch.s,{a:.07,hz:9,w:'sin',e:0,v:.6})}}],
+ ['揺れをなくす',{fn:l=>{l.ch.r.a=l.ch.s.a=0}}],
  ['引き上げ(止め動き)',{c:{s:[.06,3,'sin']},o:{m:[.35,1.3,'hold',90,1]}}],
  ['出し入れ(止め動き)',{c:{r:[-5,1.2,'hold',0,1]},o:{m:[.25,1.2,'hold',0,1]}}],
  ['かたむけ(止め動き)',{c:{m:[.04,.5,'hold',90,1]},o:{r:[-40,.5,'hold',0,1]}}]
@@ -12,7 +15,7 @@ const PR=[
 function ap(l,s){for(const[k]of K)l.ch[k]=cc0();for(const k in s)l.ch[k]={a:s[k][0],hz:s[k][1],w:s[k][2],d:s[k][3]||0,e:s[k][4]||0,ph:0}}
 function pairOf(){return[sel,sel.toType==='layer'?null:byId(sel.to)]}
 PR.forEach(([n,p])=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{
-  if(p.sel)ap(sel,p.sel);else{const[c,o]=pairOf();if(c)ap(c,p.c||{});if(o)ap(o,p.o||{})}renderCh()};$('pr').appendChild(b)});
+  if(p.fn)p.fn(sel);else if(p.sel)ap(sel,p.sel);else{const[c,o]=pairOf();if(c)ap(c,p.c||{});if(o)ap(o,p.o||{})}renderCh()};$('pr').appendChild(b)});
 
 const fm=(k,v)=>k==='m'?Math.round(v*S0)+'px':k==='r'?v+'°':Math.round(v*100)+'%';
 function renderCh(){
@@ -22,6 +25,7 @@ function renderCh(){
     <label>大きさ<b class="v">${fm(k,c.a)}</b><input type="range" data-k="${k}" data-p="a" min="${-mx}" max="${mx}" step="${st}" value="${c.a}"></label>
     ${k==='m'?`<label>方向<b class="v">${c.d}°</b><input type="range" data-k="m" data-p="d" min="0" max="180" step="5" value="${c.d}"></label>`:''}
     <label>はやさ<b class="v">${c.hz}Hz</b><input type="range" data-k="${k}" data-p="hz" min=".1" max="12" step=".1" value="${c.hz}"></label>
+    <label>速さの変動<b class="v">${Math.round((c.v||0)*100)}%</b><input type="range" data-k="${k}" data-p="v" min="0" max="1" step=".05" value="${c.v||0}" aria-label="${n}の速さの変動（0で一定。大きいほど、速くなったり遅くなったりする）"></label>
     ${k==='r'?`<div class="row"><span class="lab">半径</span><input type="range" id="rr" min="0" max="2.5" step="0.05" value="${l.rr||0}" aria-label="回転の半径（0でその場回転）"></div>`:''}
     ${k==='s'?'<div class="row"><span class="lab">支点</span><span id="pvIn"></span></div>':''}
     </div>`}).join('');
@@ -33,7 +37,7 @@ $('chs').oninput=e=>{
   if(t.id==='rr'){sel.rr=+t.value;flashUntil=performance.now()+700;return}
   const k=t.dataset.k,p=t.dataset.p,c=sel.ch[k];if(!c)return;
   c[p]=p==='w'?t.value:+t.value;const v=t.parentNode.querySelector('.v');
-  if(v)v.textContent=p==='a'?fm(k,c.a):p==='hz'?c.hz+'Hz':c.d+'°';
+  if(v)v.textContent=p==='a'?fm(k,c.a):p==='hz'?c.hz+'Hz':p==='v'?Math.round(c.v*100)+'%':c.d+'°';
   if(p==='a'||p==='d')flashUntil=performance.now()+700;
 };
 

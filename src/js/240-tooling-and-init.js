@@ -86,7 +86,7 @@ $('fadd').onchange=e=>{if(e.target.files&&e.target.files.length)addImages(e.targ
 $('oadd3').onclick=()=>{pushUndo();add()};
 $('ad2').onclick=pickImages;
 /* ドラッグ＆ドロップ（台帳Z-247）：**画面のどこに落としても受ける**。以前は作品の枠（#wrap）だけで、操作窓・ツールボックス・枠の外へ落とすと、ブラウザが画像そのものを開いて作業が消えた。
-   ・画像 → 作品へ追加（`addImages`。コンソール・モード選択を開いている間は、裏の作品へ足さずに知らせる）／HTML → ビジュアルプログラミングへ読み込む（`vplImportFile`。2466）。
+   ・画像 → 作品へ追加（`addImages`。コンソール・モード選択を開いている間は、裏の作品へ足さずに知らせる）／HTML・JSON → このアプリを読み込んだ側があれば渡す（`2482-link.js`）。
    ・ドラッグ中は、画面いっぱいの点線の枠（#drophint）で「落とせる」ことを示す。コンソールの中の枠（iframe）は、ドラッグ中だけ指を通さない（枠の中のページへ落ちて、そのページが開かれるのを防ぐ）。
    ・UIの一時状態：作品・Undo・保存には入れない。 */
 const DROP={el:null,tm:0};
@@ -95,7 +95,7 @@ function dropHint(on){
   clearTimeout(DROP.tm);
   if(!on){if(DROP.el)DROP.el.hidden=true;document.body.classList.remove('dropping');return}
   if(!DROP.el){const d=document.createElement('div');d.id='drophint';d.className='drophint';d.setAttribute('aria-hidden','true');document.body.appendChild(d);DROP.el=d}
-  DROP.el.textContent=(typeof vplImportFile!=='function')?'画像をここへ落とすと追加します':((typeof CONSOLE!=='undefined'&&CONSOLE.isOpen())?'HTMLファイルをここへ落とすと、ビジュアルプログラミングに読み込みます':'画像をここへ落とすと追加します（HTMLファイルは、ビジュアルプログラミングに読み込みます）');
+  DROP.el.textContent=(typeof LINK!=='undefined'&&LINK.host&&LINK.host.drop)?'画像はここへ落とすと追加します（HTML・JSONは、読み込んだ側のアプリで開きます）':'画像をここへ落とすと追加します';
   DROP.el.hidden=false;document.body.classList.add('dropping');
   DROP.tm=setTimeout(()=>dropHint(false),1500);   /* ドラッグが途中で消えた時の保険（dragoverが続く間は延ばされる） */
 }
@@ -104,9 +104,10 @@ function dropRoute(fs){
   const isImg=f=>/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(f.name||'');
   const hs=fs.filter(isHtml),im=fs.filter(f=>!isHtml(f)&&isImg(f));
   const js=fs.filter(f=>/\.json$/i.test(f.name||'')||f.type==='application/json');   /* 機能コレクションのJSON（台帳Z-288） */
-  if(js.length&&typeof ftImportFile==='function'){if(typeof ftLoad==='function')ftLoad();for(const f of js)ftImportFile(f);if(typeof FTC!=='undefined'&&FTC.root)FTC.root.open=true}
-  if(hs.length&&typeof vplImportFile==='function'){vplImportFile(hs[0],hs.length>1?hs.length-1:0)}
-  if((hs.length&&typeof vplImportFile!=='function')||(js.length&&typeof ftImportFile!=='function'))note('HTML・JSONの読み込みは、ビジュアルプログラミングを足した時だけ使えます（いまは本体だけです）');   /* VPは別リポジトリ。無い時は黙って無視せず知らせる */
+  if(hs.length||js.length){   /* HTML・JSONは、このアプリでは開かない。読み込んだ側があれば渡し、無ければ黙って無視せず知らせる */
+    if(typeof LINK!=='undefined'&&LINK.host&&LINK.host.drop)LINK.host.drop([...hs,...js]);
+    else note('このアプリで落として使えるのは画像です（HTML・JSONは、ビジュアルプログラミングのアプリで開いてください。作品ファイルは「読み込み」から）');
+  }
   if(im.length){
     if((typeof CONSOLE!=='undefined'&&CONSOLE.isOpen())||(typeof modeIsOpen==='function'&&modeIsOpen())){if(!hs.length)note('画像は、本体の画面に落とすと作品へ追加されます（いまはコンソール／モード選択が開いています）')}
     else addImages(im);
